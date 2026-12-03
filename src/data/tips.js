@@ -28,3 +28,30 @@ export const tipFor = {
   mistake: (tag) => Object.entries(TIPS).find(([, t]) => t.trigger === 'mistake' && t.tag === tag),
   idle: () => ['T10', TIPS.T10],
 };
+
+// ---- more tips (v0.3): widget tips show after the first touch of a widget of that type; general tips can show when
+// a new slide opens. All tips are random and rate-limited by src/engine/tipGate.js.
+Object.assign(TIPS, {
+  W01: { trigger: 'widget', widget: ['powerpath', 'starter'], text: 'Lockout/tagout: switch off, lock it, tag it, then test with a meter that the wires really are dead. Never trust the handle alone.' },
+  W02: { trigger: 'widget', widget: ['powerpath', 'starter'], text: 'If a motor hums and will not turn on one phase, switch it off fast. A single-phased motor overheats quickly.' },
+  W03: { trigger: 'widget', widget: ['rungs', 'starter', 'stopcmp'], text: 'Real controls often add a small relay or a safety relay so one E-stop press drops several things at once.' },
+  W04: { trigger: 'widget', widget: ['stopcmp', 'rungs'], text: 'Fail-safe wiring means a broken wire looks like a pressed Stop. That is why Stop and E-stop are wired normally closed.' },
+  W05: { trigger: 'widget', widget: ['phases', 'probes', 'flow', 'acdc'], text: 'Always measure with a meter that is rated for the voltage, and check the meter on a known live source first.' },
+  W06: { trigger: 'widget', widget: ['faults', 'shortfuse', 'ground'], text: 'A fuse or breaker protects the wire, not the person. Keeping people safe is the job of grounding, guards and lockout.' },
+  G01: { trigger: 'general', text: 'Read a drawing the way the power flows: supply, disconnect, fuses, contactor, overload, motor. Then read the control rung from left to right.' },
+  G02: { trigger: 'general', text: 'Tag everything. A wire or device with a label can be found at 2 a.m. when the machine is down; one without cannot.' },
+  G03: { trigger: 'general', text: 'Two minutes with the drawing beats twenty minutes with a meter. Find the part on the drawing first, then go and measure.' },
+  G04: { trigger: 'general', text: 'Treat every wire as live until you have tested it dead yourself. Tested yesterday does not count.' },
+  G05: { trigger: 'general', text: 'Tighten terminals to the torque on the label. Loose connections make heat, and heat finds the weak spot.' },
+});
+
+const bucket = (t) => (t.trigger === 'place' || t.trigger === 'mistake' ? t.trigger + ':' + (t.role || t.tag) : t.trigger);
+// Candidate tip ids for a trigger; the gate picks one at random.
+export const tipPool = {
+  place: (role) => Object.entries(TIPS).filter(([, t]) => t.trigger === 'place' && t.role === role).map(([id]) => id),
+  mistake: (tag) => Object.entries(TIPS).filter(([, t]) => t.trigger === 'mistake' && t.tag === tag).map(([id]) => id),
+  widget: (type) => Object.entries(TIPS).filter(([, t]) => t.trigger === 'widget' && t.widget.includes(type)).map(([id]) => id),
+  general: () => Object.entries(TIPS).filter(([, t]) => t.trigger === 'general').map(([id]) => id),
+  idle: () => Object.entries(TIPS).filter(([, t]) => t.trigger === 'idle' || t.trigger === 'general').map(([id]) => id),
+};
+export { bucket as tipBucket };

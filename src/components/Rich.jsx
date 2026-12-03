@@ -41,12 +41,14 @@ function Popover({ pop, close, setPop }) {
     <div className="gpop" role="dialog" aria-label={'Definition of ' + g.term} ref={ref} style={{ left: pos.left, top: pos.top }} data-term={g.id}>
       <button className="gpop-x" aria-label="Close definition" onClick={close}>×</button>
       <div className="gpop-title">{g.term}{g.abbr && <span className="abbr">{g.abbr}</span>}</div>
+      {g.expand && g.expand !== g.abbr && g.expand !== g.term && <div className="gpop-exp small muted">{g.abbr || g.term} = {g.expand}</div>}
       <p>{g.def}</p>
       <div className="gpop-use"><b>Used for:</b> {g.use}</div>
       {g.related.length > 0 && <div className="gpop-rel"><b>Related:</b> {g.related.map((r) => { const rg = glossaryMap().get(r); return rg ? <button key={r} className="chip-sm" onClick={(e) => setPop({ id: r, rect: e.currentTarget.getBoundingClientRect() })}>{rg.term}</button> : null; })}</div>}
       <div className="gpop-foot">
         {lessons.length > 0 && <span className="small muted">In {lessons.map((l) => 'Lesson ' + (getLesson(l)?.number ?? l)).join(', ')}</span>}
-        <a href={'#/glossary/' + g.id} onClick={close}>Open in glossary ›</a>
+        <a href={'#glossary/' + g.id} onClick={close}>Open in glossary ›</a>
+        {g.ladder && <a className="gpop-ladder" href={g.ladder} target="_blank" rel="noreferrer" data-ladder={g.id}>Also in the Ladder Logic course ↗</a>}
       </div>
     </div>
   );

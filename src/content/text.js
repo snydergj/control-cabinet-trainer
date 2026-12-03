@@ -7,7 +7,26 @@
 // The FIRST time a term appears in a lesson (in slide order) the renderer automatically
 // appends its abbreviation: "overload relay (OL)". You never type the abbreviation yourself.
 
-export const TERM_RE = /\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g;
+import { GLOSSARY } from './glossary.js';
+
+export const TERM_RE = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+
+// Resolve what an author wrote inside [[ ]] to a glossary id.
+//   [[fuse]]            id
+//   [[fuse|Fuses]]      id | shown text            (this course)
+//   [[Fuses|fuse]]      shown text | id            (ladder course order; also accepted)
+//   [[XIC]] [[Normally Open]]  term, abbreviation, expansion or alias, case-insensitive (ladder course style)
+// Returns { id, shown } with id = null when nothing matches (tests then fail).
+const _ids = new Set(GLOSSARY.map((g) => g.id));
+const _keys = new Map();
+for (const g of GLOSSARY) for (const k of [g.id, g.term, g.abbr, g.expand, ...(g.aka || [])]) if (k) { const key = String(k).toLowerCase(); if (!_keys.has(key)) _keys.set(key, g.id); }
+export function resolveTerm(a, b) {
+  if (_ids.has(a)) return { id: a, shown: b || null };
+  if (b && _ids.has(b)) return { id: b, shown: a };
+  const hit = _keys.get(String(a).toLowerCase());
+  if (hit) return { id: hit, shown: b || null };
+  return { id: a, shown: b || null, missing: true };
+}
 
 // Split a string into [{t:'text',s}, {t:'bold',s}, {t:'term',id,shown,n}] where n is the
 // 0-based index of the term occurrence within this string.
@@ -24,7 +43,8 @@ export function parseRich(str) {
   };
   while ((m = re.exec(str))) {
     if (m.index > last) pushPlain(str.slice(last, m.index));
-    out.push({ t: 'term', id: m[1], shown: m[2] || null, n: n++ });
+    const r = resolveTerm(m[1], m[2]);
+    out.push({ t: 'term', id: r.id, shown: r.shown, n: n++ });
     last = m.index + m[0].length;
   }
   if (last < str.length) pushPlain(str.slice(last));
@@ -46,6 +66,14 @@ export function slideFields(slide) {
   (slide.dos || []).forEach((s, i) => f.push(['dos.' + i, s]));
   (slide.donts || []).forEach((s, i) => f.push(['donts.' + i, s]));
   if (slide.remember) f.push(['remember', slide.remember]);
+  if (slide.note) f.push(['note', slide.note]);
+  const w = slide.widget;
+  if (w) {
+    if (w.caption) f.push(['widget.caption', w.caption]);
+    (w.tryIt || []).forEach((t, i) => f.push(['widget.tryIt.' + i, t]));
+    if (w.challenge?.text) f.push(['widget.challenge.text', w.challenge.text]);
+    if (w.challenge?.doneText) f.push(['widget.challenge.doneText', w.challenge.doneText]);
+  }
   return f;
 }
 
