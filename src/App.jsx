@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ReactFlow, ReactFlowProvider, Background, Controls, Handle, Position, useNodesState, useEdgesState, useReactFlow, ConnectionMode, addEdge } from '@xyflow/react';
 import { PARTS, PALETTE, WIRE_COLORS, SCENARIO } from './data/parts.js';
 import { PLATE, fixedNodes, referenceBuild, VARIANTS, variantBuild, nextTag } from './data/scenario.js';
-import { TIPS, tipFor } from './data/tips.js';
+import { TIPS, tipPool } from './data/tips.js';
+import { createTipGate, TIP_DEFAULTS } from './engine/tipGate.js';
+import { CabRand } from './engine/rand.js';
 import { LLM_CONFIG } from './data/quiz.js';
 import PartSvg from './components/PartSvg.jsx';
 import { QuizView, ReviewView, FindingList } from './components/Views.jsx';
@@ -100,7 +102,7 @@ function Builder({ nodes, setNodes, onNodesChange, edges, setEdges, onEdgesChang
       const tag = nextTag(defId, ns.filter((n) => n.type === 'part'));
       return [...ns, { id, type: 'part', position: { x: Math.round(pos.x - def.w / 2), y: Math.round(pos.y - def.h / 2) }, data: { defId, tag } }];
     });
-    const t = tipFor.place(PARTS[defId].role); if (t) tips.show(t[0], 'on place');
+    tips.offer('place:' + PARTS[defId].role, tipPool.place(PARTS[defId].role), 'on place');
   }, [setNodes, tips]);
 
   const onDrop = (e) => { e.preventDefault(); const id = e.dataTransfer.getData('application/cct'); if (!id || !PARTS[id]) return; addPart(id, rf.screenToFlowPosition({ x: e.clientX, y: e.clientY })); };
@@ -125,8 +127,8 @@ function Builder({ nodes, setNodes, onNodesChange, edges, setEdges, onEdgesChang
 
   const check = useCallback(() => {
     const r = runChecks(nodes, edges); setResult(r);
-    const f = r.findings.find((x) => x.mistake && tipFor.mistake(x.mistake));
-    if (f) tips.show(tipFor.mistake(f.mistake)[0], 'after mistake: ' + f.title);
+    const f = r.findings.find((x) => x.mistake && tipPool.mistake(x.mistake).length);
+    if (f) tips.offer('mistake:' + f.mistake, tipPool.mistake(f.mistake), 'after mistake: ' + f.title);
     return r;
   }, [nodes, edges, tips]);
   useEffect(() => { setResult(null); }, [edges.length, nodes.length]);
@@ -201,32 +203,40 @@ function TipPanel({ tips }) {
   );
 }
 
+const TIPS_KEY = 'cct.tips.on';
 function useTips() {
   const [log, setLog] = useState([]);
   const [toast, setToast] = useState(null);
-  const cfg = useRef({ idleMs: 60000, cooldownMs: 4000 });
-  const last = useRef({});
-  const show = useCallback((id, reason) => {
-    const now = Date.now();
-    if (last.current[id] && now - last.current[id] < cfg.current.cooldownMs) return;
-    last.current[id] = now;
-    setLog((l) => [{ id, reason, at: now }, ...l].slice(0, 30));
-    setToast({ id, reason, at: now });
-  }, []);
-  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 6000); return () => clearTimeout(t); }, [toast]);
-  return useMemo(() => ({ log, toast, show, cfg, dismiss: () => setToast(null) }), [log, toast, show]);
+  const [on, setOnState] = useState(() => { try { return localStorage.getItem(TIPS_KEY) !== '0'; } catch { return true; } });
+  const cfg = useRef({ ...TIP_DEFAULTS });
+  const gate = useRef(null);
+  if (!gate.current) gate.current = createTipGate({ rand: CabRand, cfg: cfg.current });
+  gate.current.enabled = on;
+  const push = useCallback((id, reason) => { const at = Date.now(); setLog((l) => [{ id, reason, at }, ...l].slice(0, 30)); setToast({ id, reason, at }); }, []);
+  // random + occasional: chance roll, cooldown, no repeats until the pool is used up
+  const offer = useCallback((key, ids, reason) => { const id = gate.current.offer(key, ids); if (id) push(id, reason); return id; }, [push]);
+  // forced (tests, hand-made): skips the dice, still starts the cooldown
+  const show = useCallback((id, reason) => { gate.current.force('forced', id); push(id, reason); }, [push]);
+  const setOn = useCallback((v) => { setOnState(v); try { localStorage.setItem(TIPS_KEY, v ? '1' : '0'); } catch { /* ignore */ } if (!v) setToast(null); }, []);
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), cfg.current.hideMs); return () => clearTimeout(t); }, [toast]);
+  return useMemo(() => ({ log, toast, show, offer, cfg, gate: gate.current, on, setOn, dismiss: () => setToast(null) }), [log, toast, show, offer, on, setOn]);
 }
 
-const STEP_LABELS = { learn: 'Learn', quiz: 'Check', build: 'Build', review: 'Review' };
+const STEP_LABELS = { learn: 'Learn', quiz: 'Test', build: 'Build', review: 'Review' };
 
 // ---- tiny hash router: #/  #/glossary[/id]  #/lesson/<id>[/<step>[/<slide>]] ----
+// Same shapes as the Ladder Logic course (#home, #lesson/N, #lesson/N/s/K, #lesson/N/quiz, #lesson/N/build, #glossary/<id>);
+// the longer forms #/lesson/lesson-01/learn/3 keep working.
+const lessonKey = (x) => (/^\d+$/.test(x) ? 'lesson-' + String(x).padStart(2, '0') : x);
 function parseHash() {
   const parts = window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'glossary') return { view: 'glossary', id: parts[1] || null, key: 'glossary' };
   if (parts[0] === 'lesson' && parts[1]) {
+    const id = lessonKey(parts[1]);
+    if (parts[2] === 's') { const slide = Math.max(1, parseInt(parts[3] || '1', 10) || 1); return { view: 'lesson', lessonId: id, step: 'learn', slide, key: `lesson/${id}/learn` }; }
     const step = ['learn', 'quiz', 'build', 'review'].includes(parts[2]) ? parts[2] : 'learn';
     const slide = Math.max(1, parseInt(parts[3] || '1', 10) || 1);
-    return { view: 'lesson', lessonId: parts[1], step, slide, key: `lesson/${parts[1]}/${step}` };
+    return { view: 'lesson', lessonId: id, step, slide, key: `lesson/${id}/${step}` };
   }
   return { view: 'home', key: 'home' };
 }
@@ -259,7 +269,7 @@ export default function App() {
   useEffect(() => {
     if (step !== 'build') return;
     let t;
-    const arm = () => { clearTimeout(t); t = setTimeout(() => tips.show('T10', 'on idle'), tips.cfg.current.idleMs); };
+    const arm = () => { clearTimeout(t); t = setTimeout(() => tips.offer('idle', ['T10', ...tipPool.general()], 'on idle'), tips.cfg.current.idleMs); };
     arm();
     const ev = ['pointerdown', 'keydown', 'wheel'];
     ev.forEach((x) => window.addEventListener(x, arm));
@@ -269,7 +279,7 @@ export default function App() {
   const gotoStep = (k) => { if (!lesson || locked(k)) return; go(`/lesson/${lesson.id}/${k}${k === 'learn' ? '/1' : ''}`); };
   useEffect(() => {
     window.CCT = {
-      version: '0.2.0', LLM_CONFIG, goto: gotoStep, step: () => step, route: () => route,
+      version: '0.3.0', LLM_CONFIG, goto: gotoStep, step: () => step, route: () => route,
       open: (lessonId, st = 'learn', slide = 1) => go(`/lesson/${lessonId}/${st}/${slide}`), home: () => go('/'), glossary: (id) => go('/glossary' + (id ? '/' + id : '')),
       lessons: LESSONS.map((l) => ({ id: l.id, slides: l.slides.length, quiz: l.quiz.questions.length })),
       loadReference: () => buildApi.current?.setBuild(referenceBuild()),
@@ -280,11 +290,16 @@ export default function App() {
       getBuild: () => ({ nodes: nodes.filter((n) => n.type === 'part').map((n) => ({ id: n.id, defId: n.data.defId, tag: n.data.tag, position: n.position })), edges: edges.map(({ id, source, sourceHandle, target, targetHandle }) => ({ id, source, sourceHandle, target, targetHandle })) }),
       sim: { set: (s) => buildApi.current?.inputs((x) => ({ ...x, ...s })), state: () => buildApi.current?.live() },
       quiz: { correctIndex: () => quizApi.current?.correctIndex(), state: () => quizApi.current?.state() },
-      tips: { cfg: tips.cfg.current, log: () => tips.log, show: tips.show },
+      tips: { cfg: tips.cfg.current, log: () => tips.log, show: tips.show, offer: tips.offer, on: () => tips.on, setOn: tips.setOn, seed: (n) => { CabRand.seed(n); tips.gate.reset(); } },
     };
   });
 
+  const onTip = useCallback((kind, arg) => {
+    if (kind === 'widget') tips.offer('widget:' + arg, tipPool.widget(arg), 'while you play with it');
+    else if (kind === 'slide') tips.offer('general', tipPool.general(), 'a quick tip');
+  }, [tips]);
   const slideIndex = route.view === 'lesson' ? route.slide - 1 : 0;
+  useEffect(() => { if (step === 'learn' && slideIndex > 0) onTip('slide'); }, [step, slideIndex, lesson && lesson.id]); // eslint-disable-line
   const markPassed = () => lesson && setPassed((p) => ({ ...p, [lesson.id]: true }));
 
   return (
@@ -298,13 +313,14 @@ export default function App() {
               <span className="lessonchip">Lesson {lesson.number}</span>
               {steps.map((k, i) => (
                 <React.Fragment key={k}>{i > 0 && <span className="chev">›</span>}
-                  <button data-step={k} aria-current={step === k ? 'step' : undefined} aria-disabled={locked(k) ? 'true' : 'false'} className={(step === k ? 'cur ' : '') + (locked(k) ? 'locked' : '')} onClick={() => gotoStep(k)} title={locked(k) ? 'Pass the check to unlock' : ''}>
+                  <button data-step={k} aria-current={step === k ? 'step' : undefined} aria-disabled={locked(k) ? 'true' : 'false'} className={(step === k ? 'cur ' : '') + (locked(k) ? 'locked' : '')} onClick={() => gotoStep(k)} title={locked(k) ? 'Pass the test to unlock' : ''}>
                     <span className="n">{i + 1}</span>{STEP_LABELS[k]}{locked(k) && <span className="lock">🔒</span>}</button></React.Fragment>
               ))}
             </nav>
           )}
           <div className="topnav">
             <a className={'btn sm' + (route.view === 'home' ? ' on' : '')} id="homeLink" href="#/">Lessons</a>
+            <button type="button" className={'btn sm' + (tips.on ? ' on' : '')} id="tipsToggle" aria-pressed={tips.on} onClick={() => tips.setOn(!tips.on)} title="Pro tips pop up now and then. Click to turn them off or on.">💡 Tips: {tips.on ? 'on' : 'off'}</button>
             <a className={'btn sm' + (route.view === 'glossary' ? ' on' : '')} id="glossaryLink" href="#/glossary">📖 Glossary</a>
           </div>
         </header>
@@ -313,7 +329,7 @@ export default function App() {
           {route.view === 'home' && <Home passed={passed} />}
           {route.view === 'glossary' && <GlossaryPage focusId={route.id} />}
           {route.view === 'lesson' && !lesson && <div className="view"><h2>Lesson not found</h2><p><a href="#/">Back to the lesson picker</a></p></div>}
-          {lesson && step === 'learn' && <SlideDeck lesson={lesson} index={slideIndex} onIndex={(k) => go(`/lesson/${lesson.id}/learn/${k + 1}`)} onFinish={() => go(`/lesson/${lesson.id}/quiz`)} />}
+          {lesson && step === 'learn' && <SlideDeck lesson={lesson} index={slideIndex} onIndex={(k) => go(`/lesson/${lesson.id}/learn/${k + 1}`)} onFinish={() => go(`/lesson/${lesson.id}/quiz`)} onTip={onTip} />}
           {lesson && step === 'quiz' && <QuizView key={lesson.id} lesson={lesson} passed={isPassed} api={quizApi} onPass={markPassed}
             nextLabel={lesson.build ? 'Go to Build ›' : 'Back to lessons ›'} onNext={() => (lesson.build ? go(`/lesson/${lesson.id}/build`) : go('/'))} />}
           {lesson && lesson.build && step === 'build' && (
@@ -324,7 +340,7 @@ export default function App() {
           )}
           {lesson && lesson.build && step === 'review' && <ReviewView nodes={nodes} edges={edges} onBack={() => gotoStep('build')} />}
         </main>
-        {tips.toast && <div className="toast" id="toast" data-tip={tips.toast.id} onClick={tips.dismiss}><b>Pro tip</b> <span className="why">{tips.toast.reason}</span><div>{TIPS[tips.toast.id].text}</div></div>}
+        {tips.on && tips.toast && <div className="toast" id="toast" data-tip={tips.toast.id} onClick={tips.dismiss}><b>Pro tip</b> <span className="why">{tips.toast.reason}</span><div>{TIPS[tips.toast.id].text}</div></div>}
         <footer className="foot">Training only · not a design tool or certification · UL 508A and NEC cited by section number only; no code text reproduced · generic example parts, no vendor data · <span className="muted">LLM tutor: off</span></footer>
       </div>
     </GlossaryProvider>
