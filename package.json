@@ -1,7 +1,7 @@
 {
   "name": "control-cabinet-trainer",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,9 +9,11 @@
     "preview": "vite preview",
     "test:engine": "node tests/engine.test.mjs",
     "test:content": "node tests/content.test.mjs",
-    "test": "npm run test:content && npm run test:engine",
+    "test": "npm run test:content && npm run test:engine && npm run test:rungs && npm run test:tips",
     "build:docs": "vite build && rm -rf docs && cp -r dist docs",
-    "test:e2e": "node tests/verify.cjs"
+    "test:e2e": "node tests/verify.cjs",
+    "test:tips": "node tests/tips.test.mjs",
+    "test:rungs": "node tests/rungs.test.mjs"
   },
   "dependencies": {
     "@xyflow/react": "^12.8.0",
