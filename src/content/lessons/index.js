@@ -1,0 +1,5 @@
+// Lessons registry. To add a lesson: create lesson-NN.js (see CONTENT_GUIDE.md), import it here,
+// and append it to LESSONS. Keep the list in number order.
+import lesson01 from './lesson-01.js';
+
+export const LESSONS = [lesson01];
