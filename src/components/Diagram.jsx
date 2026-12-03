@@ -20,12 +20,20 @@ function Item({ it }) {
   return null;
 }
 
-export default function Diagram({ diagram, upTo, highlight }) {
+function bounds(layer) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const add = (x, y, r = 0) => { x0 = Math.min(x0, x - r); y0 = Math.min(y0, y - r); x1 = Math.max(x1, x + r); y1 = Math.max(y1, y + r); };
+  layer.items.forEach((it) => { if (it.t === 'line') it.pts.forEach(([x, y]) => add(x, y, 6)); else if (it.t === 'sym') add(it.x, it.y, 28); else if (it.t === 'dot') add(it.x, it.y, 6); });
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+export default function Diagram({ diagram, upTo, highlight, onPick }) {
   const hl = highlight === 'none' ? [] : Array.isArray(highlight) ? highlight : [upTo];
   return (
     <svg className="diagram" viewBox={`0 0 ${diagram.width} ${diagram.height}`} role="img" aria-label="Cumulative one-line diagram of the motor starter" data-upto={upTo}>
       {diagram.layers.slice(0, upTo + 1).map((layer, i) => (
-        <g key={layer.id} className={'dlayer' + (hl.includes(i) ? ' hl' : '')} data-layer={layer.id}>
+        <g key={layer.id} className={'dlayer' + (hl.includes(i) ? ' hl' : '') + (onPick ? ' pick' : '')} data-layer={layer.id} data-layer-index={i} onClick={onPick ? () => onPick(i) : undefined}>
+          {onPick && (() => { const b = bounds(layer); return <rect className="hit" x={b.x} y={b.y} width={b.w} height={b.h} fill="transparent" />; })()}
           {layer.items.map((it, k) => <Item key={k} it={it} />)}
         </g>
       ))}

@@ -10,7 +10,7 @@ export default function GlossaryPage({ focusId }) {
     return [...GLOSSARY].sort((a, b) => a.term.localeCompare(b.term)).filter((g) => {
       if (lessonFilter !== 'all' && !(byTerm.get(g.id) || []).includes(lessonFilter)) return false;
       if (!s) return true;
-      return [g.term, g.abbr || '', g.def, g.use, g.id].some((x) => x.toLowerCase().includes(s));
+      return [g.term, g.abbr || '', g.expand || '', (g.aka || []).join(' '), g.def, g.use, g.id].some((x) => x.toLowerCase().includes(s));
     });
   }, [q, lessonFilter, byTerm]);
   const focusRef = useRef(null);
@@ -33,10 +33,12 @@ export default function GlossaryPage({ focusId }) {
         {list.map((g) => (
           <article key={g.id} id={'g-' + g.id} ref={focusId === g.id ? focusRef : null} className={'gcard' + (focusId === g.id ? ' focus' : '')} data-term={g.id}>
             <h3>{g.term}{g.abbr && <span className="abbr">{g.abbr}</span>}</h3>
+            {g.expand && g.expand !== g.abbr && g.expand !== g.term && <p className="gexp small muted">{g.abbr || g.term} stands for <b>{g.expand}</b>{g.aka && g.aka.length > 0 && <> · also called {g.aka.join(', ')}</>}</p>}
             <p>{g.def}</p>
             <p className="guse"><b>Used for:</b> {g.use}</p>
             <div className="grow"><b>Related:</b> {g.related.map((r) => gm.get(r) ? <a key={r} className="chip-sm" href={'#/glossary/' + r}>{gm.get(r).term}</a> : null)}</div>
-            <div className="grow"><b>Appears in:</b> {(byTerm.get(g.id) || []).map((l) => { const L = LESSONS.find((x) => x.id === l); return <a key={l} className="chip-sm" href={`#/lesson/${l}/learn`}>Lesson {L?.number}</a>; })}</div>
+            <div className="grow glinks"><a className="chip-sm" href={'#glossary/' + g.id} data-deeplink={g.id} title={g.url} onClick={() => { try { navigator.clipboard && navigator.clipboard.writeText(g.url); } catch { /* ignore */ } }}>🔗 Link to this term</a>{g.ladder && <a className="chip-sm ladderlink" href={g.ladder} target="_blank" rel="noreferrer" data-ladder={g.id}>Ladder Logic course ↗{g.shared === 'adapted' ? ' (PLC version)' : ''}</a>}</div>
+            <div className="grow"><b>Appears in:</b> {(byTerm.get(g.id) || []).map((l) => { const L = LESSONS.find((x) => x.id === l); return <a key={l} className="chip-sm" href={`#lesson/${L?.number}`}>Lesson {L?.number}</a>; })}</div>
           </article>
         ))}
       </div>

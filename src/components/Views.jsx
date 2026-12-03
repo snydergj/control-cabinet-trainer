@@ -1,11 +1,15 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { shuffle } from '../engine/rand.js';
 import Rich from './Rich.jsx';
 import { explainWrongAnswer } from '../data/quiz.js';
 import { PARTS, WIRE_COLORS, SCENARIO } from '../data/parts.js';
 import { runChecks, wiringList, SEVERITY } from '../engine/rules.js';
 
 export function QuizView({ lesson, passed, onPass, onNext, nextLabel, api }) {
-  const QUIZ = lesson.quiz.questions; const PASS_MARK = lesson.quiz.passMark;
+  // questions and answers are shuffled on every attempt, like the Ladder Logic quiz
+  const [attempt, setAttempt] = useState(0);
+  const QUIZ = useMemo(() => shuffle(lesson.quiz.questions).map((q) => ({ ...q, opts: shuffle(q.opts) })), [lesson, attempt]); // eslint-disable-line
+  const PASS_MARK = lesson.quiz.passMark;
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState(null);
   const [expl, setExpl] = useState(null);
@@ -26,13 +30,13 @@ export function QuizView({ lesson, passed, onPass, onNext, nextLabel, api }) {
     setDone(true);
     if (score >= PASS_MARK) onPass();
   };
-  const retry = () => { setI(0); setPicked(null); setExpl(null); setScore(0); setDone(false); };
+  const retry = () => { setAttempt((a) => a + 1); setI(0); setPicked(null); setExpl(null); setScore(0); setDone(false); };
   if (done) {
     const ok = score >= PASS_MARK;
     return (
       <section id="quizView" className="view quiz">
         <div className={'qresult ' + (ok ? 'good' : 'bad')} id="quizResult">
-          <h2>{ok ? 'Check passed' : 'Not yet'}</h2>
+          <h2>{ok ? 'Test passed' : 'Not yet'}</h2>
           <p className="big">{score} / {QUIZ.length}</p>
           <p>{ok ? (lesson.build ? 'Build is unlocked. Time to put it on the backplate.' : 'Nice work. Lesson complete.') : `You need ${PASS_MARK} of ${QUIZ.length}. Re-read the slides you missed and try again.`}</p>
           {ok ? <button className="btn primary" id="goBuild" onClick={onNext}>{nextLabel}</button> : <div className="tools center"><button className="btn" id="retryQuiz" onClick={retry}>Try again</button><a className="btn" href={`#/lesson/${lesson.id}/learn/1`}>Review the slides</a></div>}
@@ -42,7 +46,7 @@ export function QuizView({ lesson, passed, onPass, onNext, nextLabel, api }) {
   }
   return (
     <section id="quizView" className="view quiz">
-      <div className="viewhead"><div><h2>Step 2 · Check</h2><p className="muted">Pass mark {PASS_MARK} of {QUIZ.length}.{lesson.build ? ' Passing unlocks Build.' : ''}{passed ? ' (Already passed. Retake any time.)' : ''}</p></div>
+      <div className="viewhead"><div><h2>Step 2 · Test</h2><p className="muted">Pass mark {PASS_MARK} of {QUIZ.length}.{lesson.build ? ' Passing unlocks Build.' : ''}{passed ? ' (Already passed. Retake any time.)' : ''}</p></div>
         <div className="qprog">Question {i + 1} / {QUIZ.length} · score {score}</div></div>
       <div className="qcard" data-qid={q.id}>
         <div className="qtopic">{q.topic}</div>
