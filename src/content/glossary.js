@@ -1,0 +1,85 @@
+// Glossary for all lessons. One entry per term.
+//   id       kebab-case, unique. Lesson text links with [[id]] or [[id|shown text]].
+//   term     the plain-English name, lower case unless it is a proper noun
+//   abbr     abbreviation or the tag used on drawings/panels (optional)
+//   def      plain definition, beginner words, 1-3 sentences
+//   use      "what it's used for" in one or two sentences
+//   related  ids of related entries (must exist)
+// The "lessons it appears in" list is NOT written by hand: it is computed from the lessons
+// (see src/content/index.js), so it can never go stale.
+// Never paste text from UL 508A, the NEC, or a manufacturer manual. Write your own words.
+
+const E = (id, term, abbr, def, use, related = []) => ({ id, term, abbr: abbr || null, def, use, related });
+
+export const GLOSSARY = [
+  // ---- electricity basics ----
+  E('voltage', 'voltage', 'V', 'The electrical "push" that makes current flow, measured in volts (V). Think of it as water pressure in a pipe.', 'Every device is built for a certain voltage. Using the wrong one can stop it working or damage it.', ['current', 'ac', 'dc']),
+  E('current', 'current', 'A', 'How much electricity is flowing, measured in amps (A). Think of it as how much water moves through the pipe each second.', 'Wires, fuses and switches are all chosen based on how much current they must carry.', ['voltage', 'resistance', 'overcurrent']),
+  E('resistance', 'resistance', null, 'How much something opposes the flow of current. Thin wire or a heating element has more than thick wire.', 'Explains why wires warm up when they carry a lot of current, and how overload heaters work.', ['current', 'voltage']),
+  E('circuit', 'circuit', null, 'A complete loop that current can travel around: out from the source, through the load, and back.', 'Nothing runs unless the loop is complete. A switch works by opening or closing the loop.', ['source', 'load', 'series']),
+  E('source', 'source', null, 'Where the electricity comes from, such as the building supply or a transformer.', 'The starting point when you trace a circuit.', ['circuit', 'load', 'supply']),
+  E('load', 'load', null, 'The thing that uses the electricity to do work: a motor, a lamp, a coil.', 'Every circuit exists to feed a load. Protection devices are sized for the load.', ['circuit', 'source', 'motor']),
+  E('series', 'series', null, 'Devices connected one after another in a single path, like beads on a string. Current must pass through all of them.', 'Stop buttons and the E-stop are wired in series so that opening any one of them stops the circuit.', ['parallel', 'circuit']),
+  E('parallel', 'parallel', null, 'Devices connected side by side so current can take either path, like two lanes of a road.', 'The seal-in contact is wired in parallel with the Start button so either one can keep the coil on.', ['series', 'seal-in']),
+  E('energize', 'energize', null, 'To put voltage on something so it turns on or pulls in. The opposite is de-energize.', 'When the coil is energized the contactor closes.', ['de-energize', 'coil']),
+  E('de-energize', 'de-energize', null, 'To remove voltage from something so it turns off or drops out.', 'The stop circuit works by de-energizing the contactor coil.', ['energize', 'coil']),
+  E('conductor', 'conductor', null, 'Any wire or bar that carries electricity. Copper is the usual material.', 'Every connection in a panel is a conductor between two terminals.', ['terminal', 'current']),
+  E('ac', 'alternating current', 'AC', 'Electricity whose direction flips back and forth many times a second (60 times a second in North America).', 'Building power and most motors use AC because it is easy to step up and down with transformers.', ['dc', 'three-phase', 'voltage']),
+  E('dc', 'direct current', 'DC', 'Electricity that flows in one direction only, like from a battery.', 'Used for electronics, PLCs and sensors, often 24 volts.', ['ac', 'voltage']),
+  E('three-phase', 'three-phase power', '3-phase', 'Three separate AC supplies running together, each timed one third of a cycle apart. Delivered on three wires.', 'Industrial motors run smoother and more efficiently on three-phase than on single-phase.', ['phase', 'line-conductor', 'ac']),
+  E('phase', 'phase', null, 'One of the separate AC supplies in a three-phase system. Also used for the timing of an AC wave.', 'A motor needs all three phases connected to run properly.', ['three-phase', 'line-conductor']),
+  E('line-conductor', 'line conductors', 'L1/L2/L3', 'The names for the three live wires of a three-phase supply: L1, L2 and L3.', 'Wire L1 to L1, L2 to L2 and L3 to L3 all the way through the starter so the phases stay in order.', ['three-phase', 'phase', 'supply']),
+  // ---- two circuits ----
+  E('power-circuit', 'power circuit', null, 'The part of a machine that carries the big current to the motor. In this lesson it is 480 volts, three-phase.', 'Delivers the energy that does the work.', ['control-circuit', 'motor']),
+  E('control-circuit', 'control circuit', null, 'The low-power part that decides when the power circuit turns on and off. Here it is 120 volts and carries only a small current.', 'Lets small buttons and safe voltages control a big motor.', ['power-circuit', 'ladder-diagram']),
+  E('contact', 'contact', null, 'A pair of metal surfaces inside a switch that touch to let current through or separate to stop it.', 'Buttons, relays and contactors all work by opening and closing contacts.', ['no', 'nc']),
+  E('no', 'normally open', 'NO', 'A contact that is open (no current) when nothing is happening, and closes when it is pressed or energized.', 'Start buttons are normally open: nothing happens until you press.', ['nc', 'contact', 'pushbutton']),
+  E('nc', 'normally closed', 'NC', 'A contact that is closed (current flows) when nothing is happening, and opens when pressed or energized.', 'Stop buttons and E-stops are normally closed so a broken wire also stops the machine.', ['no', 'contact', 'fail-safe']),
+  E('pushbutton', 'pushbutton', 'PB', 'A switch you press with your finger. Some are momentary (spring back) and some latch.', 'Start, Stop and E-stop are all pushbuttons.', ['no', 'nc', 'e-stop']),
+  E('relay', 'relay', null, 'An electrically operated switch: a small current in a coil pulls contacts closed to switch something else.', 'Lets a small control signal switch a larger circuit. A contactor is a heavy-duty relay.', ['contactor', 'coil']),
+  E('fail-safe', 'fail-safe', null, 'Designed so that when something breaks, the machine goes to the safe state (stopped).', 'Why stop circuits use normally closed contacts.', ['nc', 'e-stop']),
+  // ---- diagrams ----
+  E('one-line-diagram', 'one-line diagram', null, 'A simplified drawing that shows three-phase power as one line, so you can see the order of the parts.', 'Used in this lesson to show how power flows from the supply to the motor.', ['symbol', 'ladder-diagram']),
+  E('ladder-diagram', 'ladder diagram', null, 'A drawing of a control circuit with two vertical rails and horizontal rungs, like a ladder.', 'The standard way to show control wiring such as Start/Stop circuits.', ['control-circuit', 'one-line-diagram']),
+  E('symbol', 'symbol', null, 'A standard little picture that stands for a part on a drawing.', 'Lets anyone read a drawing without needing photos of the parts.', ['one-line-diagram', 'tag']),
+  E('tag', 'tag', null, 'The short label for one part, like K1 or FU2: a letter for the type plus a number.', 'Matches the part on the drawing to the part in the panel.', ['symbol']),
+  E('terminal', 'terminal', null, 'A connection point on a device where a wire is attached, usually with a screw.', 'Each terminal has a label so you know where each wire belongs.', ['conductor', 'tag']),
+  // ---- standards ----
+  E('ul-508a', 'UL 508A', 'UL 508A', 'A safety standard for industrial control panels, published by UL. It covers how panels are built, wired and protected.', 'The standard this course uses as its main reference. Lessons cite section numbers only.', ['nec', 'enclosure']),
+  E('nec', 'National Electrical Code', 'NEC', 'A set of rules for safe electrical installation in the United States. Also called NFPA 70.', 'Used with UL 508A where installation and motor rules apply. Lessons cite section numbers only.', ['ul-508a']),
+  // ---- power path ----
+  E('supply', 'incoming supply', null, 'The power coming into the panel from the building: L1, L2, L3 and a ground wire.', 'Where the one-line diagram starts.', ['source', 'line-conductor', 'ground']),
+  E('feeder', 'feeder', null, 'The cable or conduit run that brings power from the main distribution to your panel.', 'Connects the building supply to the panel disconnect.', ['supply']),
+  E('disconnect', 'disconnect switch', 'QS', 'A big handle switch that turns off all power to the panel so it can be worked on safely.', 'Your main off switch and the place you lock out before touching anything.', ['lockout-tagout', 'supply']),
+  E('lockout-tagout', 'lockout/tagout', 'LOTO', 'A safety procedure: switch power off, put your personal padlock and tag on the disconnect, and prove it is dead before working.', 'Keeps anyone from turning power back on while you work.', ['disconnect']),
+  E('fuse', 'fuse', 'FU', 'A part with a thin link inside that melts and opens the circuit if too much current flows.', 'Protects wiring and equipment from short circuits.', ['short-circuit', 'branch-circuit', 'time-delay-fuse']),
+  E('branch-circuit', 'branch circuit', null, 'The wiring and protection that runs from the last protective device out to the load. Here, from the fuses to the motor.', 'Needs its own fuses sized for the motor.', ['fuse', 'motor']),
+  E('time-delay-fuse', 'time-delay fuse', null, 'A fuse that tolerates a brief surge, like a motor starting, but still opens quickly on a real short circuit.', 'Common for motor circuits because motors draw extra current when they start.', ['fuse', 'short-circuit']),
+  E('short-circuit', 'short circuit', null, 'An unintended path with almost no resistance, so a huge current flows instantly.', 'The fault that fuses exist to stop.', ['fuse', 'overcurrent']),
+  E('ground-fault', 'ground fault', null, 'A live wire touching metal that is grounded, so current flows where it should not.', 'Why equipment frames are connected to ground.', ['ground', 'short-circuit']),
+  E('overcurrent', 'overcurrent', null, 'Any current higher than a wire or device is meant to carry. It includes short circuits and overloads.', 'The general problem that fuses and overload relays protect against.', ['short-circuit', 'overload']),
+  E('overload', 'overload', null, 'A motor working harder than it should, drawing too much current for too long, but not a short circuit.', 'Causes heat and damages the motor. The overload relay guards against it.', ['overload-relay', 'overcurrent']),
+  E('contactor', 'contactor', 'K', 'A heavy-duty relay that uses a small control signal to switch the motor power on and off.', 'The motor\'s on/off switch in an automatic starter.', ['coil', 'pole', 'relay']),
+  E('pole', 'pole', null, 'One set of contacts that switches one conductor. A 3-pole contactor switches L1, L2 and L3 together.', 'A three-phase motor needs a 3-pole contactor.', ['contactor', 'contact']),
+  E('coil', 'coil', null, 'A winding of wire that becomes a magnet when current flows, pulling the contactor closed.', 'The part you energize to make the contactor close.', ['contactor', 'energize']),
+  E('auxiliary-contact', 'auxiliary contact', 'AUX', 'A small extra contact that moves together with the contactor\'s main poles but carries only control current.', 'Used for the seal-in and for status signals.', ['contactor', 'seal-in']),
+  E('overload-relay', 'overload relay', 'OL', 'A device that senses motor current and, if it stays too high too long, opens a contact to stop the motor.', 'Protects the motor from overheating.', ['overload', 'trip', 'contactor']),
+  E('trip', 'trip', null, 'When a protective device opens because it sensed a problem.', 'An overload relay trips and must be reset before the motor runs again.', ['overload-relay']),
+  E('motor', 'motor', 'M', 'A machine that turns electrical energy into rotation.', 'The load at the end of the power path.', ['load', 'horsepower', 'nameplate']),
+  E('horsepower', 'horsepower', 'HP', 'A unit for how much work a motor can do. One HP is about 746 watts.', 'The size rating of a motor: ours is 5 HP.', ['motor', 'full-load-amps']),
+  E('full-load-amps', 'full-load amps', 'FLA', 'The current a motor draws when fully loaded and running normally.', 'Used to pick the overload setting and other protection.', ['nameplate', 'overload-relay']),
+  E('nameplate', 'nameplate', null, 'The metal label on a motor that lists its voltage, current, horsepower and other ratings.', 'Always read it before wiring or setting an overload.', ['motor', 'full-load-amps']),
+  E('ground', 'ground (protective earth)', 'PE', 'A safety connection from metal parts back to the earth and the supply ground. Wired in green or green/yellow.', 'Gives a fault a safe path so a fuse opens instead of someone getting shocked.', ['bonding', 'ground-fault']),
+  E('bonding', 'bonding', null, 'Connecting metal parts together with wire so they are all at the same electrical level and tied to ground.', 'Keeps the enclosure, backplate and motor frame from becoming live.', ['ground', 'enclosure']),
+  E('enclosure', 'enclosure', null, 'The metal or plastic box that houses the panel parts.', 'Protects the parts and keeps people away from live wiring.', ['backplate', 'bonding']),
+  E('backplate', 'backplate', null, 'The flat metal plate inside the enclosure where all the parts are mounted.', 'The surface you lay out and wire in the Build step.', ['enclosure']),
+  // ---- control path ----
+  E('control-transformer', 'control transformer', 'T', 'A transformer that steps 480 volts down to 120 volts for the control circuit.', 'Gives the buttons and coil a safer, lower voltage.', ['primary', 'secondary', 'volt-amp']),
+  E('primary', 'primary side', null, 'The input side of a transformer, connected to the higher voltage. Terminals H1 to H4.', 'Wired to two of the three 480 volt phases.', ['secondary', 'control-transformer']),
+  E('secondary', 'secondary side', null, 'The output side of a transformer. Terminals X1 and X2.', 'Supplies the 120 volt control circuit.', ['primary', 'control-transformer']),
+  E('tap-jumper', 'tap jumper', null, 'A short wire that links two terminals on a transformer to set which input voltage it is wired for.', 'For 480 volts you jumper H2 to H3.', ['primary', 'control-transformer']),
+  E('volt-amp', 'volt-amps', 'VA', 'A way to rate small transformers: volts times amps. A 100 VA transformer can supply about 100 volt-amps.', 'Tells you how many coils and lamps a control transformer can power.', ['control-transformer']),
+  E('e-stop', 'emergency stop', 'E-stop', 'A big red mushroom pushbutton that stops the machine quickly. It latches down until twisted to release.', 'The fast way for anyone to stop the machine.', ['pushbutton', 'nc', 'fail-safe']),
+  E('seal-in', 'seal-in', null, 'A contact on the contactor wired in parallel with Start so the coil keeps itself energized after you let go of Start.', 'Makes a momentary Start button run the motor continuously.', ['auxiliary-contact', 'three-wire-control', 'parallel']),
+  E('three-wire-control', 'three-wire control', null, 'The standard Start/Stop circuit: a normally closed Stop, a normally open Start, and a seal-in contact.', 'The control circuit you wire in this lesson.', ['seal-in', 'pushbutton']),
+];
