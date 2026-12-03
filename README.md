@@ -1,19 +1,34 @@
-# CABINET//LAB: Control Cabinet Trainer (Module 1, prototype)
+# CABINET//LAB: Control Cabinet Trainer (beginner lessons)
 
-A browser-based trainer for industrial control panel wiring. Module 1 is a single **5 HP, 480 V, 3-phase across-the-line motor starter**: disconnect, branch fuses, contactor, overload relay, control transformer with primary and secondary fuses, E-stop, Stop/Start with seal-in, and grounding. You read, pass a short check, wire it on a virtual backplate, and get a scorecard.
+A browser-based trainer for industrial control panels. Lesson 1 is a single **5 HP, 480 V, 3-phase across-the-line motor starter**: disconnect, branch fuses, contactor, overload relay, control transformer with primary and secondary fuses, E-stop, Stop/Start with seal-in, and grounding. You read, pass a short check, wire it on a virtual backplate, and get a scorecard.
 
 **Live demo:** https://snydergj.github.io/control-cabinet-trainer/ (after GitHub Pages is enabled, see Hosting)
 **Instant mirror:** https://raw.githack.com/snydergj/control-cabinet-trainer/main/docs/index.html (served from the prebuilt `docs/` folder)
 
 > **Training only.** This is not a design tool, not engineering advice, and not a certification or proof of competency. Ratings and values are simplified teaching examples. NEC and UL 508A are cited **by section number only**; no code text is reproduced. Always work to the code edition your jurisdiction has adopted, the manufacturer's data, and a qualified person's review. All parts are generic (no vendor- or employer-specific content).
 
-## The four steps
-1. **Learn**: 10 short reading cards (big picture, disconnect, branch fuses, contactor, overload, motor nameplate, control transformer and taps, 3-wire control, PE/bonding, a real-world "shelf spare" example), with SVG figures.
-2. **Check**: 6-question quiz, pass mark 5/6. Passing unlocks Build. Every wrong answer has a prewritten explanation. An LLM tutor hook (`explainWrongAnswer` / `LLM_CONFIG` in `src/data/quiz.js`) is **stubbed and off**; there are no API keys anywhere in this repo. If you ever enable it, point it at your own backend that keeps any key server-side.
-3. **Build**: React Flow canvas styled as a backplate. Drag parts from the palette (or click a part, then click the backplate). Wire typed terminals (power / control / PE, color coded; PE only lands on PE or the X2 bond) by dragging between terminals or with the **Wire tool** (click one terminal, then another). Supply, motor and the backplate bond stud are pre-mounted. A **Live test** panel lets you hold Start/Stop, latch the E-stop, trip the overload and open the disconnect, and watch the coil and motor.
-4. **Review**: scorecard (**Correct / Unsafe / Sloppy / Broken**), findings with section refs, bill of materials with an empty affiliate-link slot per line, and a printable wiring list with wire numbers (Print button uses a print stylesheet).
+## What is in it
+Lessons are **slide decks for beginners** (interns new to electronics and automation). Open the app, pick a lesson on the home screen, and move through it.
 
-The palette includes deliberate traps: 30 A fuses, a 24 VDC-coil contactor, and a 1.6-2.5 A overload.
+1. **Learn**: a slide deck that follows the power through the circuit. Intro slides first (voltage, current, AC vs DC, three-phase and L1/L2/L3, power vs control circuit, NO/NC), then **one slide per component** in power-flow order (supply, disconnect, fuses, contactor, overload, motor, then control transformer, its fuses, E-stop, Stop, Start, coil, seal-in). Each slide adds its part, highlighted, to a cumulative one-line diagram, and shows what the part is, what it is used for, its symbol and abbreviation, terminal labels, and do's and don'ts. Use Next/Back, the progress dots, or the arrow keys.
+2. **Glossary**: 64 plain-English terms, searchable, reachable from every screen (header). Underlined words in any lesson open a popover definition. Each entry has the term, abbreviation, definition, "what it's used for", related terms and the lessons it appears in. Abbreviations are spelled out at first use.
+3. **Check**: a beginner quiz (9 questions, pass 7) with a prewritten explanation for every answer. Passing unlocks the next step. An LLM tutor hook (`explainWrongAnswer` / `LLM_CONFIG` in `src/data/quiz.js`) is **stubbed and off**; there are no API keys anywhere in this repo.
+4. **Build** (lesson 1 only): React Flow canvas styled as a backplate. Drag parts from the palette (or click a part, then the backplate). Wire typed terminals (power / control / PE, color coded) by dragging or with the **Wire tool**. A **Live test** panel lets you hold Start/Stop, latch the E-stop, trip the overload and open the disconnect.
+5. **Review** (lesson 1 only): scorecard (**Correct / Unsafe / Sloppy / Broken**), findings with section refs, bill of materials, and a printable wiring list.
+
+The roadmap has 21 lessons (see `CURRICULUM.md`). Lessons 2 to 21 are written one per day from that roadmap, following `CONTENT_GUIDE.md`. Only lesson 1 has a Build scenario.
+
+Standards: **UL 508A** is the reference standard, plus the **NEC** where needed, cited by section number only.
+
+## Content layout
+```
+src/content/glossary.js            all glossary terms (data)
+src/content/lessons/lesson-NN.js   one file per lesson (slides, diagram layers, quiz)
+src/content/lessons/index.js       the lesson registry
+src/content/roadmap.js             titles of all 21 lessons (for "coming soon" cards)
+CONTENT_GUIDE.md                   how to add a lesson
+CURRICULUM.md                      the 21-lesson roadmap and status
+```
 
 ## Rules engine
 `src/engine/` builds nets from the React Flow edges (union-find), turns each part into conduction elements (poles, fuses, heaters, NO/NC contacts, coils, windings), and runs a fixed-point simulation so seal-in works. Rules walk the net graph and the simulated scenarios (idle, Start pressed, Start released, Stop, E-stop, overload trip):
@@ -41,19 +56,20 @@ Pro tips are context triggered: **on place** (per part type), **on mistake** (af
 npm install
 npm run dev          # local dev server
 npm run build        # production build to dist/ (relative base, works under /control-cabinet-trainer/)
-npm run build:docs   # also refresh the prebuilt docs/ copy
+npm run build:docs   # also refresh the prebuilt docs/ copy (deletes old docs/ first)
 ```
 
 ## Verify
 ```bash
-npm run test:engine                    # rule-engine unit tests (no browser)
-npm i -D playwright-core && npm run build && node tests/verify.cjs
-# CHROME=/path/to/chrome to override the browser; SHOTS=/dir for screenshots;
-# APP_URL=https://snydergj.github.io/control-cabinet-trainer/ node tests/verify.cjs to test the deployed copy
+npm test                # content tests + rule-engine tests (no browser)
+npm run test:content    # lessons, glossary links, abbreviations, quiz format, roadmap agreement
+npm run build && npm run test:e2e
+# test:e2e uses playwright-core + Chrome (CHROME=/path/to/chrome to override); SHOTS=/dir for screenshots;
+# APP_URL=https://snydergj.github.io/control-cabinet-trainer/ npm run test:e2e tests the deployed copy
 ```
-The e2e script checks: no console errors, disclaimer, quiz gating (4/6 fails, 5/6 passes), drag-and-drop and click-to-place, drawing a wire, PE typing, the reference build scores clean, live test (start, seal-in, E-stop), the missing-overload build gets flagged, each required mistake is caught, Review scorecard/BOM/wiring list, and the idle tip.
+The e2e script checks: no console errors, the lesson picker, slide Next/Back/dots/arrow keys and deep links, glossary popovers and the glossary page (search by name and abbreviation), the quiz gate, and for lesson 1 the whole Build and Review flow.
 
-Console API for testing and demos: `window.CCT` (`loadReference()`, `loadVariant(name)`, `variants`, `check()`, `getBuild()`, `sim.set({...})`, `goto(step)`).
+Console API for testing and demos: `window.CCT` (`open(lessonId, step, slide)`, `home()`, `glossary(id)`, `lessons`, `loadReference()`, `loadVariant(name)`, `check()`, `getBuild()`, `sim`, `quiz`, `goto(step)`).
 
 ## Hosting
 `.github/workflows/pages.yml` ("Deploy static site to GitHub Pages") builds with Vite and deploys `dist/` on every push to `main`. **One-time setup:** Settings > Pages > Source: **GitHub Actions**, then re-run the workflow from the Actions tab. Alternatively, Settings > Pages > Deploy from a branch > `main` / `docs` serves the prebuilt copy.
