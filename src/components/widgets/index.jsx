@@ -1,0 +1,18 @@
+import React from 'react';
+import { WidgetFrame } from './common.jsx';
+import Starter from './Starter.jsx';
+import { Flow, AcDc, Phases, Probes, Faults, SymbolPicker, Explorer, GroundLab, XfmrLab, ShortFuse, Checklist, StopCompare, RungLabWidget } from './Concepts.jsx';
+
+// widget type -> component. The list of valid types lives in src/content/widgetTypes.js (kept in sync by a test).
+export const WIDGETS = {
+  flow: Flow, acdc: AcDc, phases: Phases, probes: Probes, faults: Faults, symbols: SymbolPicker, explorer: Explorer,
+  powerpath: Starter, starter: Starter, ground: GroundLab, transformer: XfmrLab, shortfuse: ShortFuse, checklist: Checklist,
+  stopcmp: StopCompare, rungs: RungLabWidget,
+};
+
+export default function Widget({ w }) {
+  const C = WIDGETS[w.type];
+  if (!C) return <div className="wgt wgt-missing">Unknown widget "{w.type}"</div>;
+  const cfg = w.type === 'starter' ? { ...w, control: true, parts: w.parts, controls: w.controls || ['disc', 'jam', 'reset', 'blow'] } : w;
+  return <WidgetFrame w={w}><C w={cfg} /></WidgetFrame>;
+}
