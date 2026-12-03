@@ -2,8 +2,7 @@
 
 A browser-based trainer for industrial control panels. Lesson 1 is a single **5 HP, 480 V, 3-phase across-the-line motor starter**: disconnect, branch fuses, contactor, overload relay, control transformer with primary and secondary fuses, E-stop, Stop/Start with seal-in, and grounding. You learn with interactive slides, pass a short test, wire it on a virtual backplate, and get a scorecard.
 
-**Live demo:** https://snydergj.github.io/control-cabinet-trainer/ (after GitHub Pages is enabled, see Hosting)
-**Instant mirror:** https://raw.githack.com/snydergj/control-cabinet-trainer/main/docs/index.html (served from the prebuilt `docs/` folder)
+**Live demo:** https://snydergj.github.io/control-cabinet-trainer/
 
 > **Training only.** This is not a design tool, not engineering advice, and not a certification or proof of competency. Ratings and values are simplified teaching examples. NEC and UL 508A are cited **by section number only**; no code text is reproduced. Always work to the code edition your jurisdiction has adopted, the manufacturer's data, and a qualified person's review. All parts are generic (no vendor- or employer-specific content).
 
@@ -80,7 +79,7 @@ The e2e script checks: no console errors, the lesson picker, slide Next/Back/dot
 Console API for testing and demos: `window.CCT` (`open(lessonId, step, slide)`, `home()`, `glossary(id)`, `lessons`, `loadReference()`, `loadVariant(name)`, `check()`, `getBuild()`, `sim`, `quiz`, `tips`, `goto(step)`).
 
 ## Hosting
-`.github/workflows/pages.yml` ("Deploy static site to GitHub Pages") builds with Vite and deploys `dist/` on every push to `main`. **One-time setup:** Settings > Pages > Source: **GitHub Actions**, then re-run the workflow from the Actions tab. Alternatively, Settings > Pages > Deploy from a branch > `main` / `docs` serves the prebuilt copy.
+`.github/workflows/pages.yml` ("Deploy static site to GitHub Pages") builds with Vite and deploys `dist/` on every push to `main`, and can be re-run from the Actions tab (`workflow_dispatch`). The live site is https://snydergj.github.io/control-cabinet-trainer/ . A prebuilt copy also lives in `docs/` if you ever need to serve from the `main` / `docs` branch instead.
 
 ## Limitations
 - Module 1 only, one fixed scenario; ratings are fixed per part (no editable dial settings or wire sizes yet).
