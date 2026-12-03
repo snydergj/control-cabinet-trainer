@@ -1,37 +1,18 @@
 import React, { useState } from 'react';
-import { LEARN } from '../data/learn.jsx';
-import { QUIZ, PASS_MARK, explainWrongAnswer } from '../data/quiz.js';
+import Rich from './Rich.jsx';
+import { explainWrongAnswer } from '../data/quiz.js';
 import { PARTS, WIRE_COLORS, SCENARIO } from '../data/parts.js';
 import { runChecks, wiringList, SEVERITY } from '../engine/rules.js';
 
-export function LearnView({ onDone }) {
-  return (
-    <section id="learnView" className="view learn">
-      <div className="viewhead"><div><h2>Step 1 · Learn</h2><p className="muted">{SCENARIO.title}. Read through the parts and how they work together, then take the check.</p></div>
-        <button className="btn primary" id="toQuiz" onClick={onDone}>I'm ready: take the check ›</button></div>
-      <div id="learnBody" className="lgrid">
-        {LEARN.map((c, i) => (
-          <article className="lcard" key={c.id} data-id={c.id}>
-            <h3><span className="num">{i}</span>{c.title}</h3>
-            {c.fig && <div className="figwrap">{c.fig}</div>}
-            <div className="lbody">{c.body}</div>
-          </article>
-        ))}
-      </div>
-      <p className="refnote">Code references are section numbers only (NEC / UL 508A). Values change between editions; verify every number against the edition your jurisdiction has adopted.</p>
-      <div className="center"><button className="btn primary" onClick={onDone}>Take the check ›</button></div>
-    </section>
-  );
-}
-
-export function QuizView({ passed, onPass, onGoBuild, api }) {
+export function QuizView({ lesson, passed, onPass, onNext, nextLabel, api }) {
+  const QUIZ = lesson.quiz.questions; const PASS_MARK = lesson.quiz.passMark;
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState(null);
   const [expl, setExpl] = useState(null);
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
   const q = QUIZ[i];
-  api.current = { correctIndex: () => QUIZ[i].opts.findIndex((o) => o.ok), state: () => ({ index: i, total: QUIZ.length, score, done, passed }) };
+  api.current = { correctIndex: () => QUIZ[i].opts.findIndex((o) => o.ok), state: () => ({ index: i, total: QUIZ.length, passMark: PASS_MARK, score, done, passed }) };
   const pick = async (k) => {
     if (picked !== null) return;
     setPicked(k);
@@ -53,19 +34,19 @@ export function QuizView({ passed, onPass, onGoBuild, api }) {
         <div className={'qresult ' + (ok ? 'good' : 'bad')} id="quizResult">
           <h2>{ok ? 'Check passed' : 'Not yet'}</h2>
           <p className="big">{score} / {QUIZ.length}</p>
-          <p>{ok ? 'Build is unlocked. Time to put it on the backplate.' : `You need ${PASS_MARK} of ${QUIZ.length} to unlock Build. Re-read the cards you missed and try again.`}</p>
-          {ok ? <button className="btn primary" id="goBuild" onClick={onGoBuild}>Go to Build ›</button> : <button className="btn" id="retryQuiz" onClick={retry}>Try again</button>}
+          <p>{ok ? (lesson.build ? 'Build is unlocked. Time to put it on the backplate.' : 'Nice work. Lesson complete.') : `You need ${PASS_MARK} of ${QUIZ.length}. Re-read the slides you missed and try again.`}</p>
+          {ok ? <button className="btn primary" id="goBuild" onClick={onNext}>{nextLabel}</button> : <div className="tools center"><button className="btn" id="retryQuiz" onClick={retry}>Try again</button><a className="btn" href={`#/lesson/${lesson.id}/learn/1`}>Review the slides</a></div>}
         </div>
       </section>
     );
   }
   return (
     <section id="quizView" className="view quiz">
-      <div className="viewhead"><div><h2>Step 2 · Check</h2><p className="muted">Pass mark {PASS_MARK} of {QUIZ.length}. Passing unlocks Build.{passed ? ' (Already passed. Retake any time.)' : ''}</p></div>
+      <div className="viewhead"><div><h2>Step 2 · Check</h2><p className="muted">Pass mark {PASS_MARK} of {QUIZ.length}.{lesson.build ? ' Passing unlocks Build.' : ''}{passed ? ' (Already passed. Retake any time.)' : ''}</p></div>
         <div className="qprog">Question {i + 1} / {QUIZ.length} · score {score}</div></div>
       <div className="qcard" data-qid={q.id}>
         <div className="qtopic">{q.topic}</div>
-        <p className="qtext">{q.q}</p>
+        <p className="qtext"><Rich text={q.q} /></p>
         <div className="qopts">
           {q.opts.map((o, k) => {
             const cls = picked === null ? '' : o.ok ? 'right' : k === picked ? 'wrong' : 'dim';
