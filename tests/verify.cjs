@@ -4,6 +4,8 @@
 // Needs playwright-core (npm i -D playwright-core) and Chrome/Chromium (CHROME=/path to override).
 const path = require('path'); const fs = require('fs'); const http = require('http');
 let pw; try { pw = require('playwright-core'); } catch (e) { pw = require('/workspace/pw-tools/node_modules/playwright-core'); }
+const { drive, hold, wait } = require('./widgetDriver.cjs');
+const { pathToFileURL } = require('url');
 const root = path.resolve(__dirname, '..');
 const shots = process.env.SHOTS || path.resolve(root, '..', 'screenshots');
 fs.mkdirSync(shots, { recursive: true });
@@ -49,7 +51,9 @@ function serve() {
   await page.click('#lessonPicker .lcard.ready[data-lesson="lesson-01"]');
   await page.waitForSelector('#learnView .slide');
   ok(await page.isVisible('#glossaryLink'), 'Glossary link is in the header on a lesson slide');
-  ok((await page.getAttribute('#stepper button[data-step="build"]', 'aria-disabled')) === 'true', 'Build is locked before the check');
+  ok((await page.getAttribute('#stepper button[data-step="build"]', 'aria-disabled')) === 'true', 'Build is locked before the Test');
+  ok((await page.textContent('#stepper button[data-step="quiz"]')).includes('Test') && !/Check/.test(await page.textContent('#stepper')), 'the quiz step is called Test (Learn / Test / Build / Review)');
+  ok(/Learn.*Test.*Build.*Review/.test(await page.textContent('#stepper')), 'stepper reads Learn, Test, Build, Review');
   await page.click('#stepper button[data-step="build"]', { force: true });
   ok((await page.evaluate(() => document.body.dataset.step)) === 'learn', 'clicking locked Build does nothing');
 
@@ -99,7 +103,7 @@ function serve() {
   ok(hits >= 1 && hits < gTotal && (await page.locator('#glossaryView .gcard[data-term="contactor"]').count()) === 1, `search for "contactor" filters the list (${hits} hits)`);
   await page.fill('#gSearch', 'OL');
   await page.waitForTimeout(150);
-  ok((await page.locator('#glossaryView .gcard[data-term="overload-relay"]').count()) === 1, 'search finds a term by its abbreviation (OL)');
+  ok((await page.locator('#glossaryView .gcard[data-term="ol"]').count()) === 1, 'search finds a term by its abbreviation (OL)');
   await shot(page, '18-glossary-search.png');
   await page.fill('#gSearch', '');
   ok(await page.locator('#glossaryView .gcard').count() === gTotal, 'clearing the search restores the full list');
@@ -107,7 +111,35 @@ function serve() {
   ok(await page.locator('#glossaryView .gcard[data-term="fuse"]').count() === 1, 'glossary page has the fuse card');
   await page.goto(url + '#/glossary/fuse'); await page.waitForSelector('#glossaryView .gcard.focus');
   ok(await page.locator('#glossaryView .gcard.focus[data-term="fuse"]').count() === 1, 'deep link #/glossary/fuse highlights that term');
+  ok(await page.locator('#glossaryView .gcard.focus[data-term="fuse"]').count() === 1, 'long-form glossary link still works');
+  await page.goto(url + '#glossary/nc'); await page.waitForSelector('#glossaryView .gcard.focus[data-term="nc"]');
+  ok(await page.locator('#glossaryView .gcard.focus[data-term="nc"]').count() === 1, 'ladder-style deep link #glossary/nc highlights that term');
+  const lad = await page.getAttribute('#glossaryView .gcard[data-term="nc"] a.ladderlink', 'href');
+  ok(lad === 'https://snydergj.github.io/ladder-logic-trainer/#glossary/nc', 'shared term links to the ladder course glossary: ' + lad);
+  ok((await page.locator('#glossaryView .gcard[data-term="fuse"] a.ladderlink').count()) === 0, 'a cabinet-only term has no ladder link');
+  const linkUrl = await page.getAttribute('#glossaryView .gcard[data-term="nc"] a[data-deeplink]', 'title');
+  ok(linkUrl === 'https://snydergj.github.io/control-cabinet-trainer/#glossary/nc', 'every term has its own copyable deep link: ' + linkUrl);
+  await page.fill('#gSearch', 'normally closed'); await page.waitForTimeout(150);
+  ok((await page.locator('#glossaryView .gcard[data-term="nc"]').count()) === 1, 'search finds a term by what its abbreviation stands for');
+  await page.fill('#gSearch', 'normally closed'); await page.waitForTimeout(150);
+  if (await page.locator('#toast').count()) await page.click('#toast');
+  await page.evaluate(() => window.scrollTo(0, 0)); await shot(page, '34-glossary-shared-term-ladder-link.png');
+  await page.fill('#gSearch', '');
+  await page.goto(url + '#lesson/1/s/5'); await page.waitForSelector('#learnView .slide');
+  ok(/Slide 5 /.test(await page.textContent('#slideCount')), 'ladder-style route #lesson/1/s/5 opens slide 5');
+  await page.goto(url + '#lesson/1/quiz'); await page.waitForSelector('.qcard');
+  ok(await page.locator('.qcard').count() === 1 && /Test/.test(await page.textContent('#quizView .viewhead')), 'route #lesson/1/quiz opens the Test');
+  await page.goto(url + '#lesson/1'); await page.waitForSelector('#learnView .slide');
+  await page.goto(url + '#lesson/1/build'); await page.waitForTimeout(300);
+  ok((await page.evaluate(() => document.body.dataset.step)) === 'learn', '#lesson/1/build is locked until the Test is passed');
+  await page.goto(url + '#glossary/nc'); await page.waitForSelector('#glossaryView');
   await page.click('#homeLink'); await page.waitForSelector('#lessonPicker');
+
+  // ---- glossary popover has expansion + ladder cross-link ----
+  await page.goto(url + '#/lesson/lesson-01/learn/6'); await page.waitForSelector('#learnView .slide');
+  await page.locator('#learnView .gterm[data-term="nc"], #learnView .gterm[data-term="no"]').first().click(); await page.waitForSelector('.gpop');
+  ok(await page.locator('.gpop a.gpop-ladder').count() === 1 && /ladder-logic-trainer\/#glossary\//.test(await page.getAttribute('.gpop a.gpop-ladder', 'href')), 'popover for a shared term links to the Ladder Logic glossary');
+  await page.keyboard.press('Escape');
 
   // ---- walk every slide: no errors, every glossary button opens something ----
   await page.goto(url + '#/lesson/lesson-01/learn/1'); await page.waitForSelector('#learnView .slide');
@@ -120,17 +152,81 @@ function serve() {
   ok(linkCount >= total - 6, `walked all ${total} slides, glossary popover opened on ${linkCount} of them`);
   ok(errors.length === 0, 'no console errors while walking the deck' + (errors.length ? ': ' + errors.join(' | ') : ''));
 
+  // ---- interactive widgets: click through every one until its challenge is done ----
+  const lessonMod = await import(pathToFileURL(path.join(root, 'src/content/lessons/lesson-01.js')).href);
+  const lesson1 = lessonMod.default;
+  const withW = lesson1.slides.map((sl, i) => ({ sl, n: i + 1 })).filter((x) => x.sl.widget);
+  ok(withW.length / lesson1.slides.length >= 0.7, `lesson 1 has widgets on ${withW.length} of ${lesson1.slides.length} slides`);
+  const errBefore = errors.length;
+  for (const { sl, n } of withW) {
+    await page.goto(url + `#lesson/1/s/${n}`); await page.waitForSelector('#learnView .slide .wgt'); await page.waitForTimeout(150);
+    const w = sl.widget;
+    ok(await page.isVisible('.wgt .wgt-badge') && /TRY IT/.test(await page.textContent('.wgt .wgt-badge')), `slide ${n} (${sl.id}): shows the TRY IT widget`);
+    let r;
+    try { r = await drive(page, w); } catch (e) { r = { done: false, events: 'driver error: ' + e.message.split('\n')[0] }; }
+    ok(r.done, `slide ${n} (${sl.id}) ${w.type}: clicked through, challenge complete [${r.events}]`);
+    ok(await page.isVisible('.wchal[data-done="1"]'), `slide ${n} (${sl.id}): challenge strip turns green`);
+  }
+  ok(errors.length === errBefore, 'no console errors while clicking through every widget' + (errors.length > errBefore ? ': ' + errors.slice(errBefore).join(' | ') : ''));
+
+  // ---- specific widget behaviour (tall viewport so the screenshots show the whole slide) ----
+  await page.setViewportSize({ width: 1440, height: 1250 });
+  const topShot = async (name) => { await page.evaluate(() => window.scrollTo(0, 0)); await page.mouse.move(2, 2); await page.waitForTimeout(150); await shot(page, name); };
+  await page.goto(url + '#lesson/1/s/20'); await page.waitForSelector('.wgt-stopcmp');
+  const side = (k) => page.locator(`.wgt-stopcmp .side[data-kind="${k}"]`);
+  for (const k of ['nc', 'no']) await hold(page, side(k).locator('[data-act="dev-START"]'));
+  ok((await side('nc').getAttribute('data-motor')) === '1' && (await side('no').getAttribute('data-motor')) === '1', 'stop comparison: both wirings run after Start (seal-in)');
+  await side('nc').locator('[data-act^="cut-"]').click(); await side('no').locator('[data-act^="cut-"]').click(); await wait(200);
+  ok((await side('nc').getAttribute('data-motor')) === '0', 'cut the wire on the NC Stop: the motor stops (fail-safe)');
+  ok((await side('no').getAttribute('data-motor')) === '1' && (await side('no').getAttribute('data-hazard')) === '1', 'cut the wire on the NO Stop: the motor keeps running and the slide flags the hazard');
+  await topShot('30-widget-nc-vs-no-cut-the-wire.png');
+  await hold(page, side('no').locator('[data-act="dev-STOP"]'));
+  ok((await side('no').getAttribute('data-motor')) === '1', 'NO Stop with a cut wire cannot stop the motor');
+  await page.goto(url + '#lesson/1/s/23'); await page.waitForSelector('.wgt-rungs');
+  await hold(page, page.locator('.wgt-rungs [data-act="dev-START"]'));
+  ok((await page.getAttribute('.wgt-rungs [data-coil="K1"]', 'data-v')) === '1', 'seal-in widget: motor keeps running after Start is released');
+  await topShot('32-widget-seal-in-latched.png');
+  await hold(page, page.locator('.wgt-rungs [data-act="dev-STOP"]'));
+  ok((await page.getAttribute('.wgt-rungs [data-coil="K1"]', 'data-v')) === '0', 'seal-in widget: Stop drops it out');
+  await page.goto(url + '#lesson/1/s/14'); await page.waitForSelector('.wgt-powerpath');
+  await page.click('[data-act="coiltoggle"]'); await page.click('[data-act="jam"]');
+  await page.waitForFunction(() => document.querySelector('.pp').getAttribute('data-tripped') === '1', null, { timeout: 12000 });
+  ok((await page.getAttribute('.pp', 'data-coil')) === '0' && (await page.getAttribute('.pp', 'data-motor')) === 'stopped', 'overload trip opens the 95-96 contact: the coil drops and the motor stops');
+  await topShot('31-widget-overload-tripped-opens-coil-circuit.png');
+  await page.goto(url + '#lesson/1/s/11'); await page.waitForSelector('.wgt-powerpath');
+  await page.click('[data-act="loto"]'); ok((await page.getAttribute('.pp', 'data-locked')) === '1' && (await page.getAttribute('.pp', 'data-disc')) === '0', 'lock it out switches the disconnect off and locks it');
+  await topShot('33-widget-disconnect-lockout.png');
+  await page.goto(url + '#lesson/1/s/12'); await page.waitForSelector('.wgt-powerpath');
+  await page.click('[data-act="blow-1"]');
+  ok((await page.getAttribute('.pp', 'data-blown')) === '010', 'blowing a fuse is shown on that phase');
+  await page.goto(url + '#lesson/1/s/15'); await page.waitForSelector('.wgt-powerpath');
+  await page.click('[data-act="coiltoggle"]'); await page.click('[data-act="blow-2"]'); await page.waitForTimeout(250);
+  ok((await page.getAttribute('.pp', 'data-motor')) === 'single', 'dropping one phase leaves the motor single-phasing');
+  ok(errors.length === errBefore, 'no console errors in the widget behaviour checks');
+  await page.setViewportSize({ width: 1440, height: 940 });
+
+  // ---- widgets are laid out inside the slide (no horizontal overflow) at a narrow width ----
+  await page.setViewportSize({ width: 420, height: 900 });
+  let overflow = 0;
+  for (const { n } of withW) { await page.goto(url + `#lesson/1/s/${n}`); await page.waitForSelector('#learnView .slide .wgt'); await page.waitForTimeout(80); if (await page.evaluate(() => [...document.querySelectorAll('.wgt, .wgt *:not(svg *)')].some((e) => e.getBoundingClientRect().right > window.innerWidth + 2))) overflow++; }
+  ok(overflow === 0, `no widget overflows a 420 px wide screen (${overflow} do)`);
+  await page.setViewportSize({ width: 1440, height: 940 });
+
   // ---- quiz: fail once, then pass ----
-  await page.click('#toQuiz');
+  await page.goto(url + '#lesson/1/s/' + total); await page.waitForSelector('#toQuiz'); ok(/Take the test/.test(await page.textContent('#toQuiz')), 'the last slide button says "Take the test"'); await page.click('#toQuiz');
   await page.waitForSelector('.qcard');
   const qinfo = await page.evaluate(() => window.CCT.quiz.state());
   const NQ = qinfo.total, PASS = qinfo.passMark;
+  ok(NQ === 8 && PASS === 7, `the Test has 8 questions and needs 7 to pass (${NQ}/${PASS})`);
+  ok(/Test/.test(await page.textContent('#quizView .viewhead')) && !/Check/.test(await page.textContent('#quizView .viewhead')), 'Test heading');
+  const order1 = await page.textContent('.qcard');
   const answer = async (right) => { const ci = await page.evaluate(() => window.CCT.quiz.correctIndex()); const n = await page.locator('.qopt').count(); await page.click(`.qopt[data-i="${right ? ci : (ci + 1) % n}"]`); await page.waitForSelector('#qFeedback'); };
   const wrongCount = NQ - PASS + 1; // one too many wrong: just fails
   for (let i = 0; i < NQ; i++) { await answer(i >= wrongCount); if (i === 0) { await page.waitForTimeout(150); await shot(page, '19-quiz-wrong-answer-feedback.png'); ok(/Not quite/.test(await page.textContent('#qFeedback')), 'wrong answer shows prewritten explanation'); } await page.click('#qNext'); }
   ok(new RegExp(`${NQ - wrongCount} / ${NQ}`).test(await page.textContent('#quizResult')) && await page.isVisible('#retryQuiz'), `scoring ${NQ - wrongCount}/${NQ} does not pass (gate is ${PASS})`);
   ok((await page.getAttribute('#stepper button[data-step="build"]', 'aria-disabled')) === 'true', 'Build still locked after failing');
   await page.click('#retryQuiz');
+  ok((await page.locator('.qcard').count()) === 1, 'retry starts a fresh shuffled attempt');
   for (let i = 0; i < NQ; i++) { await answer(i >= NQ - PASS ? true : false); await page.click('#qNext'); }
   ok(new RegExp(`${PASS} / ${NQ}`).test(await page.textContent('#quizResult')) && await page.isVisible('#goBuild'), `scoring ${PASS}/${NQ} passes`);
   await shot(page, '20-quiz-passed.png');
@@ -140,7 +236,7 @@ function serve() {
   await page.reload(); await page.waitForSelector('#buildView .react-flow__node-part');
   ok((await page.getAttribute('#stepper button[data-step="build"]', 'aria-disabled')) === 'false', 'pass state is remembered after reload');
   ok(await page.isVisible('#glossaryLink'), 'Glossary link is in the header on the Build screen');
-  await page.evaluate(() => { window.CCT.tips.cfg.cooldownMs = 0; });
+  await page.evaluate(() => { window.CCT.tips.cfg.cooldownMs = 0; window.CCT.tips.cfg.chance = 1; });
 
   // ---- manual interaction: drag a part, draw a wire ----
   const nParts = () => page.locator('.react-flow__node-part').count();
@@ -201,7 +297,7 @@ function serve() {
   const no = await page.evaluate(() => window.CCT.check()); await page.waitForTimeout(250);
   ok(!no.clean && no.rules.includes('R01') && no.findings.find((f) => f.id === 'R01').sev === 'unsafe', 'build missing the overload is flagged Unsafe R01: ' + JSON.stringify(no.findings));
   ok(await page.locator('#checkPanel .finding[data-rule="R01"]').count() === 1 && await page.locator('.part.flagged').count() >= 1, 'R01 shown in checker and the motor is outlined');
-  ok(await page.locator('#tipPanel .tip[data-tip="T06"]').count() >= 1, 'on-mistake pro tip T06 appears');
+  ok(await page.locator('#tipPanel .tip[data-tip="T06"]').count() >= 1, 'on-mistake pro tip T06 appears (when the dice allow it)');
   await shot(page, '23-missing-overload-flagged.png');
 
   // ---- the other required mistakes ----
@@ -232,10 +328,21 @@ function serve() {
 
   // ---- idle tip ----
   await page.click('text=‹ Back to Build'); await page.waitForSelector('#checkBtn');
-  await page.evaluate(() => { window.CCT.tips.cfg.idleMs = 1200; });
+  await page.evaluate(() => { window.CCT.tips.cfg.idleMs = 1200; window.CCT.tips.cfg.chance = 1; window.CCT.tips.cfg.cooldownMs = 0; window.CCT.tips.seed(5); });
   await page.mouse.click(5, 300); await page.waitForTimeout(2200);
-  ok(await page.locator('#toast[data-tip="T10"]').count() === 1, 'idle pro tip T10 appears after inactivity');
+  ok(await page.locator('#toast').count() === 1, 'an idle pro tip appears after inactivity (random pick: ' + (await page.getAttribute('#toast', 'data-tip')) + ')');
   await shot(page, '28-idle-tip.png');
+
+  // ---- tips are random and occasional ----
+  await page.evaluate(() => { const c = window.CCT.tips.cfg; c.chance = 0.33; c.cooldownMs = 25000; c.idleMs = 600000; window.CCT.tips.seed(11); });
+  const shown = await page.evaluate(() => { const out = []; for (let i = 0; i < 40; i++) out.push(window.CCT.tips.offer('probe', ['T01', 'T02', 'T03', 'T04'], 'test')); return out.filter(Boolean); });
+  ok(shown.length <= 1, `40 quick offers show at most one tip because of the 25 s cooldown (${shown.length})`);
+  ok(await page.evaluate(() => window.CCT.tips.cfg.chance === 0.33 && window.CCT.tips.cfg.cooldownMs === 25000 && window.CCT.tips.cfg.hideMs === 16000), 'tip defaults: chance 0.33, cooldown 25 s, auto-hide 16 s');
+  await page.click('#tipsToggle'); await page.waitForTimeout(150);
+  ok(/off/.test(await page.textContent('#tipsToggle')) && await page.locator('#toast').count() === 0, 'the Tips toggle turns pro tips off and hides the pop-up');
+  ok(await page.evaluate(() => { window.CCT.tips.seed(1); window.CCT.tips.cfg.chance = 1; window.CCT.tips.cfg.cooldownMs = 0; return window.CCT.tips.offer('t2', ['T01'], 'x'); }) === null, 'no tip is offered while tips are off');
+  await page.click('#tipsToggle'); await page.waitForTimeout(100);
+  ok(/on/.test(await page.textContent('#tipsToggle')), 'the Tips toggle turns them back on');
 
   // ---- mobile-ish viewport ----
   await page.setViewportSize({ width: 900, height: 1100 }); await page.waitForTimeout(300);
