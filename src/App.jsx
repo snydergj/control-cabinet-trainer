@@ -5,7 +5,12 @@ import { PLATE, fixedNodes, referenceBuild, VARIANTS, variantBuild, nextTag } fr
 import { TIPS, tipFor } from './data/tips.js';
 import { LLM_CONFIG } from './data/quiz.js';
 import PartSvg from './components/PartSvg.jsx';
-import { LearnView, QuizView, ReviewView, FindingList } from './components/Views.jsx';
+import { QuizView, ReviewView, FindingList } from './components/Views.jsx';
+import SlideDeck from './components/SlideDeck.jsx';
+import GlossaryPage from './components/GlossaryPage.jsx';
+import Home from './components/Home.jsx';
+import { GlossaryProvider } from './components/Rich.jsx';
+import { LESSONS, getLesson } from './content/index.js';
 import { runChecks } from './engine/rules.js';
 import { buildModel } from './engine/nets.js';
 import { simulate } from './engine/sim.js';
@@ -212,12 +217,26 @@ function useTips() {
   return useMemo(() => ({ log, toast, show, cfg, dismiss: () => setToast(null) }), [log, toast, show]);
 }
 
-const STEPS = [['learn', 'Learn'], ['quiz', 'Check'], ['build', 'Build'], ['review', 'Review']];
+const STEP_LABELS = { learn: 'Learn', quiz: 'Check', build: 'Build', review: 'Review' };
+
+// ---- tiny hash router: #/  #/glossary[/id]  #/lesson/<id>[/<step>[/<slide>]] ----
+function parseHash() {
+  const parts = window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  if (parts[0] === 'glossary') return { view: 'glossary', id: parts[1] || null, key: 'glossary' };
+  if (parts[0] === 'lesson' && parts[1]) {
+    const step = ['learn', 'quiz', 'build', 'review'].includes(parts[2]) ? parts[2] : 'learn';
+    const slide = Math.max(1, parseInt(parts[3] || '1', 10) || 1);
+    return { view: 'lesson', lessonId: parts[1], step, slide, key: `lesson/${parts[1]}/${step}` };
+  }
+  return { view: 'home', key: 'home' };
+}
+const go = (path) => { window.location.hash = path; };
 
 export default function App() {
   const saved = useRef(load()).current;
-  const [step, setStep] = useState(saved.passed ? 'build' : 'learn');
-  const [passed, setPassed] = useState(!!saved.passed);
+  const [route, setRoute] = useState(parseHash());
+  useEffect(() => { const f = () => setRoute(parseHash()); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
+  const [passed, setPassed] = useState(saved.passedLessons || (saved.passed ? { 'lesson-01': true } : {}));
   const init = saved.nodes && saved.nodes.length ? { nodes: saved.nodes, edges: saved.edges || [] } : { nodes: fixedNodes(), edges: [] };
   const [nodes, setNodes, onNodesChange] = useNodesState(init.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(init.edges);
@@ -225,8 +244,16 @@ export default function App() {
   const buildApi = useRef(null);
   const quizApi = useRef(null);
 
-  useEffect(() => { save({ passed, nodes: nodes.map(({ id, type, position, data, deletable }) => ({ id, type, position, data: { defId: data.defId, tag: data.tag }, deletable })), edges: edges.map(({ id, source, sourceHandle, target, targetHandle }) => ({ id, source, sourceHandle, target, targetHandle })) }); }, [passed, nodes, edges]);
-  useEffect(() => { document.body.dataset.step = step; window.scrollTo(0, 0); }, [step]);
+  const lesson = route.view === 'lesson' ? getLesson(route.lessonId) : null;
+  const step = route.view === 'lesson' && lesson ? route.step : null;
+  const steps = lesson ? (lesson.build ? ['learn', 'quiz', 'build', 'review'] : ['learn', 'quiz']) : [];
+  const isPassed = lesson ? !!passed[lesson.id] : false;
+  const locked = (k) => (k === 'build' || k === 'review') && !isPassed;
+
+  useEffect(() => { save({ passedLessons: passed, nodes: nodes.map(({ id, type, position, data, deletable }) => ({ id, type, position, data: { defId: data.defId, tag: data.tag }, deletable })), edges: edges.map(({ id, source, sourceHandle, target, targetHandle }) => ({ id, source, sourceHandle, target, targetHandle })) }); }, [passed, nodes, edges]);
+  useEffect(() => { document.body.dataset.step = step || route.view; window.scrollTo(0, 0); }, [step, route.view, route.key]);
+  // a locked step in the URL falls back to Learn
+  useEffect(() => { if (lesson && locked(route.step)) go(`/lesson/${lesson.id}/learn/1`); }); // eslint-disable-line
 
   // idle tip while on Build
   useEffect(() => {
@@ -239,10 +266,12 @@ export default function App() {
     return () => { clearTimeout(t); ev.forEach((x) => window.removeEventListener(x, arm)); };
   }, [step, tips]);
 
-  const go = (s) => { if ((s === 'build' || s === 'review') && !passed) return; setStep(s); };
+  const gotoStep = (k) => { if (!lesson || locked(k)) return; go(`/lesson/${lesson.id}/${k}${k === 'learn' ? '/1' : ''}`); };
   useEffect(() => {
     window.CCT = {
-      version: '0.1.0', LLM_CONFIG, goto: go, step: () => step,
+      version: '0.2.0', LLM_CONFIG, goto: gotoStep, step: () => step, route: () => route,
+      open: (lessonId, st = 'learn', slide = 1) => go(`/lesson/${lessonId}/${st}/${slide}`), home: () => go('/'), glossary: (id) => go('/glossary' + (id ? '/' + id : '')),
+      lessons: LESSONS.map((l) => ({ id: l.id, slides: l.slides.length, quiz: l.quiz.questions.length })),
       loadReference: () => buildApi.current?.setBuild(referenceBuild()),
       loadVariant: (k) => buildApi.current?.setBuild(variantBuild(k)),
       variants: Object.keys(VARIANTS),
@@ -255,35 +284,50 @@ export default function App() {
     };
   });
 
+  const slideIndex = route.view === 'lesson' ? route.slide - 1 : 0;
+  const markPassed = () => lesson && setPassed((p) => ({ ...p, [lesson.id]: true }));
+
   return (
-    <div className="app">
-      <header className="top">
-        <div className="brand"><div className="logo"><span /><span /><span /></div>
-          <div><h1>CABINET<span>//</span>LAB</h1><p className="sub">Control cabinet trainer · {SCENARIO.title}</p></div></div>
-        <nav id="stepper" className="stepper">
-          {STEPS.map(([k, label], i) => {
-            const locked = (k === 'build' || k === 'review') && !passed;
-            return <React.Fragment key={k}>{i > 0 && <span className="chev">›</span>}
-              <button data-step={k} aria-current={step === k ? 'step' : undefined} aria-disabled={locked ? 'true' : 'false'} className={(step === k ? 'cur ' : '') + (locked ? 'locked' : '')} onClick={() => go(k)} title={locked ? 'Pass the check to unlock' : ''}>
-                <span className="n">{i + 1}</span>{label}{locked && <span className="lock">🔒</span>}</button></React.Fragment>;
-          })}
-        </nav>
-      </header>
-      <div className="disclaimer" id="disclaimer" role="note"><b>Training only.</b> Not a design tool, not engineering advice, and not a certification or proof of competency. Values are simplified examples; code references are section numbers only. Always follow the code edition your jurisdiction adopted, manufacturer data, and a qualified person.</div>
-      <main>
-        {step === 'learn' && <LearnView onDone={() => setStep('quiz')} />}
-        {step === 'quiz' && <QuizView passed={passed} api={quizApi} onPass={() => setPassed(true)} onGoBuild={() => setStep('build')} />}
-        {step === 'build' && (
-          <section id="buildView" className="view build">
-            <div className="brief"><b>Job:</b> wire a 5 HP, 480 V across-the-line starter: disconnect, branch fuses, contactor with 120 VAC coil, overload, control transformer with primary and secondary fuses, E-stop, Stop and Start with seal-in, and grounding. Supply, motor and the backplate bond stud are already mounted. <button className="linkbtn" onClick={() => setStep('review')} id="toReview">Go to Review ›</button></div>
-            <Builder nodes={nodes} setNodes={setNodes} onNodesChange={onNodesChange} edges={edges} setEdges={setEdges} onEdgesChange={onEdgesChange} tips={tips} apiRef={buildApi} />
-          </section>
-        )}
-        {step === 'review' && <ReviewView nodes={nodes} edges={edges} onBack={() => setStep('build')} />}
-      </main>
-      {tips.toast && <div className="toast" id="toast" data-tip={tips.toast.id} onClick={tips.dismiss}><b>Pro tip</b> <span className="why">{tips.toast.reason}</span><div>{TIPS[tips.toast.id].text}</div></div>}
-      <footer className="foot">Training only · not a design tool or certification · NEC and UL 508A cited by section number only; no code text reproduced · generic example parts, no vendor data · <span className="muted">LLM tutor: off</span></footer>
-    </div>
+    <GlossaryProvider routeKey={route.key + ':' + (route.slide || '')}>
+      <div className="app">
+        <header className="top">
+          <a className="brand" href="#/" aria-label="Home: lesson picker"><div className="logo"><span /><span /><span /></div>
+            <div><h1>CABINET<span>//</span>LAB</h1><p className="sub">Control cabinet trainer · beginner lessons</p></div></a>
+          {lesson && (
+            <nav id="stepper" className="stepper" aria-label={lesson.title}>
+              <span className="lessonchip">Lesson {lesson.number}</span>
+              {steps.map((k, i) => (
+                <React.Fragment key={k}>{i > 0 && <span className="chev">›</span>}
+                  <button data-step={k} aria-current={step === k ? 'step' : undefined} aria-disabled={locked(k) ? 'true' : 'false'} className={(step === k ? 'cur ' : '') + (locked(k) ? 'locked' : '')} onClick={() => gotoStep(k)} title={locked(k) ? 'Pass the check to unlock' : ''}>
+                    <span className="n">{i + 1}</span>{STEP_LABELS[k]}{locked(k) && <span className="lock">🔒</span>}</button></React.Fragment>
+              ))}
+            </nav>
+          )}
+          <div className="topnav">
+            <a className={'btn sm' + (route.view === 'home' ? ' on' : '')} id="homeLink" href="#/">Lessons</a>
+            <a className={'btn sm' + (route.view === 'glossary' ? ' on' : '')} id="glossaryLink" href="#/glossary">📖 Glossary</a>
+          </div>
+        </header>
+        <div className="disclaimer" id="disclaimer" role="note"><b>Training only.</b> Not a design tool, not engineering advice, and not a certification or proof of competency. Values are simplified examples; code references are section numbers only. Always follow the code edition your jurisdiction adopted, manufacturer data, and a qualified person.</div>
+        <main>
+          {route.view === 'home' && <Home passed={passed} />}
+          {route.view === 'glossary' && <GlossaryPage focusId={route.id} />}
+          {route.view === 'lesson' && !lesson && <div className="view"><h2>Lesson not found</h2><p><a href="#/">Back to the lesson picker</a></p></div>}
+          {lesson && step === 'learn' && <SlideDeck lesson={lesson} index={slideIndex} onIndex={(k) => go(`/lesson/${lesson.id}/learn/${k + 1}`)} onFinish={() => go(`/lesson/${lesson.id}/quiz`)} />}
+          {lesson && step === 'quiz' && <QuizView key={lesson.id} lesson={lesson} passed={isPassed} api={quizApi} onPass={markPassed}
+            nextLabel={lesson.build ? 'Go to Build ›' : 'Back to lessons ›'} onNext={() => (lesson.build ? go(`/lesson/${lesson.id}/build`) : go('/'))} />}
+          {lesson && lesson.build && step === 'build' && (
+            <section id="buildView" className="view build">
+              <div className="brief"><b>Job:</b> wire a 5 HP, 480 V across-the-line starter: disconnect, branch fuses, contactor with 120 VAC coil, overload, control transformer with primary and secondary fuses, E-stop, Stop and Start with seal-in, and grounding. Supply, motor and the backplate bond stud are already mounted. Stuck on a word? Tap <a href="#/glossary" target="_blank" rel="noreferrer">Glossary</a>. <button className="linkbtn" onClick={() => gotoStep('review')} id="toReview">Go to Review ›</button></div>
+              <Builder nodes={nodes} setNodes={setNodes} onNodesChange={onNodesChange} edges={edges} setEdges={setEdges} onEdgesChange={onEdgesChange} tips={tips} apiRef={buildApi} />
+            </section>
+          )}
+          {lesson && lesson.build && step === 'review' && <ReviewView nodes={nodes} edges={edges} onBack={() => gotoStep('build')} />}
+        </main>
+        {tips.toast && <div className="toast" id="toast" data-tip={tips.toast.id} onClick={tips.dismiss}><b>Pro tip</b> <span className="why">{tips.toast.reason}</span><div>{TIPS[tips.toast.id].text}</div></div>}
+        <footer className="foot">Training only · not a design tool or certification · UL 508A and NEC cited by section number only; no code text reproduced · generic example parts, no vendor data · <span className="muted">LLM tutor: off</span></footer>
+      </div>
+    </GlossaryProvider>
   );
 }
 
