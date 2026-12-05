@@ -67,6 +67,7 @@ export function slideFields(slide) {
   (slide.donts || []).forEach((s, i) => f.push(['donts.' + i, s]));
   if (slide.remember) f.push(['remember', slide.remember]);
   if (slide.note) f.push(['note', slide.note]);
+  if (slide.brands) f.push(['brands', slide.brands]);
   const w = slide.widget;
   if (w) {
     if (w.caption) f.push(['widget.caption', w.caption]);
