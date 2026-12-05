@@ -3,43 +3,43 @@
 **Audience:** interns who are new to electronics and industrial automation. No prior knowledge assumed.
 **Reference standard:** UL 508A (industrial control panels), plus the NEC where needed. Cite **section numbers only**, never copy text. Other standards (IEC, ISO, NFPA) may be mentioned **by name only**, with no numbers or quotes.
 
-Lessons 1-21 build on each other. Order matters: a lesson may only use a glossary term that an earlier lesson (or itself) introduced. Only lesson 1 has a **Build scenario** (the wiring simulator). All other lessons are **interactive slides + a Test** for now; do not add a Build scenario unless a human asks. Each lesson follows the Learn / Test / Build / Review flow (lessons without a Build scenario stop after Test).
+Lessons 1-21 build on each other. Order matters: a lesson may only use a glossary term that an earlier lesson (or itself) introduced. The course is called **Cabinet Lab** and follows the shared style guide v1.1. Every lesson follows the **Slides / Quiz / Build** flow (Review is an extra step only for the wiring-canvas Build in lesson 1). The Quiz has 8 questions and needs 7 to pass. **Every lesson has a Build:** lesson 1 uses the wiring canvas; lessons 2-21 each get a short **rule-graded mini-Build** (see `CONTENT_GUIDE.md`, section "Build"). Each lesson is 12-20 slides (lesson 1 is the one documented exception); the slide outlines below are short sketches, not the final slide count. A lesson that does maths embeds one of the shared **calculators**.
 
 ## Dated plan (one lesson a day)
 
-Lesson 1 shipped on 2026-12-03. Lesson 2 is due on 2026-12-04 and then one lesson a day, so lesson 21 lands on 2026-12-23. This is the same one-lesson-a-day rhythm as the Ladder Logic course (see its `curriculum/PLAN.md`). If a day is missed, publish the lowest-numbered `Todo` lesson the next day; do not skip ahead. Keep this table and the `**Date:**` / `**Status:**` lines in each lesson section below in sync (the tests check the dates).
+Lesson 1 shipped on 2026-12-03. The series was then paused, so lesson 2 is due on 2026-12-06 and then one lesson a day, and lesson 21 lands on 2026-12-25. This is the same one-lesson-a-day rhythm as the Ladder Logic course (see its `curriculum/PLAN.md`). If a day is missed, publish the lowest-numbered `Todo` lesson the next day; do not skip ahead. Keep this table and the `**Date:**` / `**Status:**` lines in each lesson section below in sync (the tests check the dates).
 
 | # | Date | Day | Title | Build | Status |
 |---|------|-----|-------|-------|--------|
-| 1 | 2026-12-03 | Thu | The motor starter, one part at a time | Yes | Done |
-| 2 | 2026-12-04 | Fri | Ohm's law and using a multimeter | No | Todo |
-| 3 | 2026-12-05 | Sat | Wire, AWG and wire color | No | Todo |
-| 4 | 2026-12-06 | Sun | Terminal blocks and wire numbering | No | Todo |
-| 5 | 2026-12-07 | Mon | Grounding and bonding | No | Todo |
-| 6 | 2026-12-08 | Tue | Pushbuttons, selector switches and pilot lights | No | Todo |
-| 7 | 2026-12-09 | Wed | Relays and relay logic | No | Todo |
-| 8 | 2026-12-10 | Thu | 24 V DC power supplies | No | Todo |
-| 9 | 2026-12-11 | Fri | PLC inputs | No | Todo |
-| 10 | 2026-12-12 | Sat | PLC outputs | No | Todo |
-| 11 | 2026-12-13 | Sun | Sensors: proximity, photoelectric, PNP and NPN | No | Todo |
-| 12 | 2026-12-14 | Mon | Motor basics and nameplates | No | Todo |
-| 13 | 2026-12-15 | Tue | Contactors vs relays | No | Todo |
-| 14 | 2026-12-16 | Wed | Overload relays in depth | No | Todo |
-| 15 | 2026-12-17 | Thu | The reversing starter | No | Todo |
-| 16 | 2026-12-18 | Fri | Variable frequency drive (VFD) basics | No | Todo |
-| 17 | 2026-12-19 | Sat | Safety relays and E-stop categories | No | Todo |
-| 18 | 2026-12-20 | Sun | Enclosures, NEMA ratings and heat load | No | Todo |
-| 19 | 2026-12-21 | Mon | Reading a full schematic set | No | Todo |
-| 20 | 2026-12-22 | Tue | Short-circuit current rating (SCCR) basics | No | Todo |
-| 21 | 2026-12-23 | Wed | Capstone: design review of a complete panel | No | Todo |
+| 1 | 2026-12-03 | Thu | The motor starter, one part at a time | Canvas | Done |
+| 2 | 2026-12-06 | Sun | Ohm's law and using a multimeter | Mini-Build | Todo |
+| 3 | 2026-12-07 | Mon | Wire, AWG and wire color | Mini-Build | Todo |
+| 4 | 2026-12-08 | Tue | Terminal blocks and wire numbering | Mini-Build | Todo |
+| 5 | 2026-12-09 | Wed | Grounding and bonding | Mini-Build | Todo |
+| 6 | 2026-12-10 | Thu | Pushbuttons, selector switches and pilot lights | Mini-Build | Todo |
+| 7 | 2026-12-11 | Fri | Relays and relay logic | Mini-Build | Todo |
+| 8 | 2026-12-12 | Sat | 24 V DC power supplies | Mini-Build | Todo |
+| 9 | 2026-12-13 | Sun | PLC inputs | Mini-Build | Todo |
+| 10 | 2026-12-14 | Mon | PLC outputs | Mini-Build | Todo |
+| 11 | 2026-12-15 | Tue | Sensors: proximity, photoelectric, PNP and NPN | Mini-Build | Todo |
+| 12 | 2026-12-16 | Wed | Motor basics and nameplates | Mini-Build | Todo |
+| 13 | 2026-12-17 | Thu | Contactors vs relays | Mini-Build | Todo |
+| 14 | 2026-12-18 | Fri | Overload relays in depth | Mini-Build | Todo |
+| 15 | 2026-12-19 | Sat | The reversing starter | Mini-Build | Todo |
+| 16 | 2026-12-20 | Sun | Variable frequency drive (VFD) basics | Mini-Build | Todo |
+| 17 | 2026-12-21 | Mon | Safety relays and E-stop categories | Mini-Build | Todo |
+| 18 | 2026-12-22 | Tue | Enclosures, NEMA ratings and heat load | Mini-Build | Todo |
+| 19 | 2026-12-23 | Wed | Reading a full schematic set | Mini-Build | Todo |
+| 20 | 2026-12-24 | Thu | Short-circuit current rating (SCCR) basics | Mini-Build | Todo |
+| 21 | 2026-12-25 | Fri | Capstone: design review of a complete panel | Mini-Build | Todo |
 
 ## How a fresh agent should use this file
 
-1. Read `CONTENT_GUIDE.md` completely first. It is the contract for file shape, tone, glossary, widgets and the Test format. It follows the Ladder Logic course's approved `LESSON_FORMAT.md` (`/workspace/ladder-trainer/curriculum/LESSON_FORMAT.md`, read-only reference) so all three courses feel like one program.
+1. Read `CONTENT_GUIDE.md` completely first. It is the contract for file shape, tone, glossary, widgets, the Quiz format and the Build rules. It follows the Ladder Logic course's approved `LESSON_FORMAT.md` (`/workspace/ladder-trainer/curriculum/LESSON_FORMAT.md`, read-only reference) so all three courses feel like one program.
 2. Find the lowest-numbered lesson below whose `**Status:**` is `Todo` (normally the one dated today in the plan table). Write **only that one lesson per run**.
 3. Create `src/content/lessons/lesson-NN.js` (two digits), register it in `src/content/lessons/index.js`, add every new glossary term to `src/content/glossary.js`, and link each one in the lesson text with `[[term-id]]`. Reuse the Ladder Logic glossary ids and wording for shared terms (`src/content/ladderShared.js`).
 4. Change that lesson's `**Status:**` here, and its row in the plan table, from `Todo` to `Done`. (The test suite fails if Status and the registry disagree.)
-5. Run `npm test` (content, engine, rungs and tips tests), `npm run build`, and the browser check (`npm run test:e2e`, which clicks through every widget). All must pass.
+5. Run `npm test` (content, style, engine, rungs and tips tests), `npm run build`, and the browser check (`npm run test:e2e`, which clicks through every widget). All must pass.
 6. Commit and push to `main`. Do not post anywhere else.
 
 If you are unsure about a UL 508A or NEC section number, **omit `refs`** for that slide and add a line "Verify: ..." under the lesson's notes below. Never invent a section number. The numbers listed under "Standards pointers" were taken from public tables of contents and are the only ones pre-approved.
@@ -52,21 +52,23 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 
 ## Lesson 1: The motor starter, one part at a time
 **Date:** 2026-12-03
-**Build scenario:** Yes (5 HP, 480 V across-the-line starter)
+**Build:** Wiring canvas, scenario `m1` (5 HP, 480 V across-the-line starter), rule-checked by the engine.
+**Calculator:** ohms (on the voltage / current / resistance slide)
 **Status:** Done
 **Learning goals:**
 - Voltage, current, resistance, AC vs DC, three-phase and L1/L2/L3.
 - Power circuit vs control circuit; NO/NC contacts; what can go wrong.
 - What every part in a starter does, in power-flow order, and how Start/Stop/seal-in works.
 **Components:** supply, disconnect, branch fuses, contactor, overload relay, motor, ground, control transformer and its fuses, E-stop, Stop, Start, coil, seal-in.
-**New glossary terms:** 74 terms, 25 of them shared with the Ladder Logic course (see `src/content/glossary.js`).
+**New glossary terms:** 78 terms (20 with a drawing symbol), 24 of them shared with the Ladder Logic course (see `src/content/glossary.js`).
 **Standards pointers:** UL 508A Sections 14, 16, 24, 30, 31, 33, 34; NEC 250.118, 430.32, 430.52, 430.72, 450.3(B).
 **Quiz focus:** 8 questions, pass 7 (the shared format).
-**Interactives:** 24 of 25 slides have a widget (power path, fuses, contactor coil, overload trip, NC-vs-NO stop comparison, seal-in).
+**Interactives:** 25 of 26 slides have a widget, plus the symbol slides (a symbol guide with an ungraded warm-up, then the symbol picker) (power path, fuses, contactor coil, overload trip, NC-vs-NO stop comparison, seal-in).
 
 ## Lesson 2: Ohm's law and using a multimeter
-**Date:** 2026-12-04
-**Build scenario:** No
+**Date:** 2026-12-06
+**Build:** mini-Build `assign`: set up the meter and probes for a live-dead-live test.
+**Calculator:** ohms
 **Status:** Todo
 **Learning goals:**
 - Relationship between voltage, current and resistance (V = I x R) with simple numbers.
@@ -79,8 +81,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** simple Ohm's law arithmetic (whole numbers), which meter setting to use, why test a meter on a known live source first.
 
 ## Lesson 3: Wire, AWG and wire color
-**Date:** 2026-12-05
-**Build scenario:** No
+**Date:** 2026-12-07
+**Build:** mini-Build `assign`: pick the wire size and colour for three loads and check the voltage drop.
+**Calculator:** vdrop
 **Status:** Todo
 **Learning goals:**
 - Why wire size matters (current, heat). Read AWG: smaller number is thicker.
@@ -88,13 +91,14 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 - Cut, strip and crimp a ferrule correctly.
 **Components:** machine tool wire, stranded and solid conductors, wire stripper, ferrule, crimp tool.
 **New glossary terms:** wire gauge (AWG), ampacity, stranded wire, solid wire, insulation, temperature rating, ferrule, crimp, wire color code, voltage drop.
-**Slide outline:** (1) wire as a conductor; (2) AWG sizes; (3) ampacity; (4) stranded vs solid; (5) insulation; (6) color code (black power, red AC control, blue DC control, white grounded, green ground); (7) ferrules and crimping; (8) recap.
+**Slide outline:** (1) wire as a conductor; (2) AWG sizes; (3) ampacity; (4) stranded vs solid; (5) insulation; (6) color code (common real-world practice: black power, red AC control, blue DC control, white grounded, green ground; say "check your site's standard" and note that the course drawings use their own training colours); (7) ferrules and crimping; (8) recap.
 **Standards pointers:** UL 508A Section 29 (internal wiring); NEC 310.16, 200.6, 250.119. Verify specifics before citing.
 **Quiz focus:** which is thicker, which color goes where, why use ferrules.
 
 ## Lesson 4: Terminal blocks and wire numbering
-**Date:** 2026-12-06
-**Build scenario:** No
+**Date:** 2026-12-08
+**Build:** mini-Build `assign`: number the terminals and wires of a small control circuit.
+**Calculator:** none
 **Status:** Todo
 **Learning goals:**
 - What a terminal block is and why panels use them for field wiring.
@@ -107,8 +111,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** field vs internal wiring, what a wire number tells you, why torque matters.
 
 ## Lesson 5: Grounding and bonding
-**Date:** 2026-12-07
-**Build scenario:** No
+**Date:** 2026-12-09
+**Build:** mini-Build `assign`: choose which parts get bonded and where the X2 bond goes.
+**Calculator:** none
 **Status:** Todo
 **Learning goals:**
 - Difference between a grounded conductor and a grounding (protective) conductor.
@@ -121,8 +126,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** trace a fault path; which parts must be bonded; what X2 bonding does.
 
 ## Lesson 6: Pushbuttons, selector switches and pilot lights
-**Date:** 2026-12-08
-**Build scenario:** No
+**Date:** 2026-12-10
+**Build:** mini-Build `assign`: wire a Start/Stop station with the right contact types.
+**Calculator:** none
 **Status:** Todo
 **Learning goals:**
 - Operator vs contact block; NO and NC blocks stacked behind one button.
@@ -135,8 +141,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** pick the right operator, color choices, NO/NC blocks.
 
 ## Lesson 7: Relays and relay logic
-**Date:** 2026-12-09
-**Build scenario:** No
+**Date:** 2026-12-11
+**Build:** mini-Build `relay`: build a relay circuit that turns a lamp on and holds it.
+**Calculator:** none
 **Status:** Todo
 **Learning goals:**
 - How a control relay works; coil vs contacts; Form A/B/C contacts.
@@ -149,8 +156,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** which contact combination makes AND/OR, contact forms, why suppress.
 
 ## Lesson 8: 24 V DC power supplies
-**Date:** 2026-12-10
-**Build scenario:** No
+**Date:** 2026-12-12
+**Build:** mini-Build `assign`: size a 24 V supply and connect it to a load.
+**Calculator:** ohms
 **Status:** Todo
 **Learning goals:**
 - Why controls use 24 V DC; what a switch-mode supply does.
@@ -163,8 +171,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** which terminal is which, sizing with margin, what happens with reverse polarity.
 
 ## Lesson 9: PLC inputs
-**Date:** 2026-12-11
-**Build scenario:** No
+**Date:** 2026-12-13
+**Build:** mini-Build `assign`: land a sensor on a PLC input, sinking or sourcing.
+**Calculator:** none
 **Status:** Todo
 **Learning goals:**
 - What a PLC is and how it scans (read inputs, run program, write outputs).
@@ -177,8 +186,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** scan order, how an input wires, discrete vs analog.
 
 ## Lesson 10: PLC outputs
-**Date:** 2026-12-12
-**Build scenario:** No
+**Date:** 2026-12-14
+**Build:** mini-Build `assign`: land a lamp and a coil on PLC outputs.
+**Calculator:** none
 **Status:** Todo
 **Learning goals:**
 - Relay, transistor and triac outputs: when to use each.
@@ -191,8 +201,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** pick the output type; why use an interposing relay; why a flyback diode.
 
 ## Lesson 11: Sensors: proximity, photoelectric, PNP and NPN
-**Date:** 2026-12-13
-**Build scenario:** No
+**Date:** 2026-12-15
+**Build:** mini-Build `assign`: wire a PNP and an NPN sensor to the right inputs.
+**Calculator:** none
 **Status:** Todo
 **Learning goals:**
 - Inductive proximity and photoelectric sensor types and what each detects.
@@ -205,8 +216,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** PNP vs NPN, pick a sensor for a task.
 
 ## Lesson 12: Motor basics and nameplates
-**Date:** 2026-12-14
-**Build scenario:** No
+**Date:** 2026-12-16
+**Build:** mini-Build `assign`: read a nameplate and compare it with the estimated full-load amps.
+**Calculator:** fla
 **Status:** Todo
 **Learning goals:**
 - How an AC induction motor turns (stator, rotor) in plain words.
@@ -219,8 +231,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** nameplate reading and what each item is used for.
 
 ## Lesson 13: Contactors vs relays
-**Date:** 2026-12-15
-**Build scenario:** No
+**Date:** 2026-12-17
+**Build:** mini-Build `assign`: choose a contactor or a relay for each of three jobs.
+**Calculator:** fla
 **Status:** Todo
 **Learning goals:**
 - Same idea, different jobs: ratings, size and arc handling.
@@ -233,8 +246,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** pick relay or contactor, read a rating, coil voltage.
 
 ## Lesson 14: Overload relays in depth
-**Date:** 2026-12-16
-**Build scenario:** No
+**Date:** 2026-12-18
+**Build:** mini-Build `assign`: set the overload dial from the nameplate.
+**Calculator:** fla
 **Status:** Todo
 **Learning goals:**
 - Thermal vs electronic overloads, trip class, setting the dial.
@@ -247,8 +261,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** where to read the setting, trip class meaning, why a relay keeps tripping.
 
 ## Lesson 15: The reversing starter
-**Date:** 2026-12-17
-**Build scenario:** No (candidate for a future Build scenario)
+**Date:** 2026-12-19
+**Build:** mini-Build `relay`: build the reversing interlock.
+**Calculator:** none
 **Status:** Todo
 **Learning goals:**
 - Swap two phases to reverse a motor.
@@ -261,8 +276,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** which two wires swap; why interlocks; trace a button press.
 
 ## Lesson 16: Variable frequency drive (VFD) basics
-**Date:** 2026-12-18
-**Build scenario:** No
+**Date:** 2026-12-20
+**Build:** mini-Build `assign`: wire the control inputs of a VFD.
+**Calculator:** none
 **Status:** Todo
 **Learning goals:**
 - A VFD changes motor speed by changing frequency.
@@ -275,8 +291,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** what changes motor speed, power vs control terminals, why parameters matter.
 
 ## Lesson 17: Safety relays and E-stop categories
-**Date:** 2026-12-19
-**Build scenario:** No
+**Date:** 2026-12-21
+**Build:** mini-Build `relay`: build a safety-relay E-stop chain.
+**Calculator:** none
 **Status:** Todo
 **Learning goals:**
 - Why a plain E-stop button is not always enough; what a safety relay adds.
@@ -289,8 +306,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** why two channels, category differences, manual reset.
 
 ## Lesson 18: Enclosures, NEMA ratings and heat load
-**Date:** 2026-12-20
-**Build scenario:** No
+**Date:** 2026-12-22
+**Build:** mini-Build `assign`: pick an enclosure and check the heat load.
+**Calculator:** none
 **Status:** Todo
 **Learning goals:**
 - Pick an enclosure type for dust, water and oil; NEMA and IP ratings.
@@ -303,8 +321,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** pick a NEMA type, sum a heat load, pick cooling.
 
 ## Lesson 19: Reading a full schematic set
-**Date:** 2026-12-21
-**Build scenario:** No
+**Date:** 2026-12-23
+**Build:** mini-Build `assign`: find the mistakes in a short schematic set.
+**Calculator:** none
 **Status:** Todo
 **Learning goals:**
 - Parts of a drawing set: title block, index, power, control, I/O, layout, BOM.
@@ -317,8 +336,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** find a part from a reference; read a revision.
 
 ## Lesson 20: Short-circuit current rating (SCCR) basics
-**Date:** 2026-12-22
-**Build scenario:** No
+**Date:** 2026-12-24
+**Build:** mini-Build `assign`: check a panel's SCCR from the part ratings.
+**Calculator:** none
 **Status:** Todo
 **Learning goals:**
 - What available fault current is, and what SCCR means for a panel.
@@ -331,8 +351,9 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** what SCCR is, weakest link, where to find ratings.
 
 ## Lesson 21: Capstone: design review of a complete panel
-**Date:** 2026-12-23
-**Build scenario:** No
+**Date:** 2026-12-25
+**Build:** mini-Build `assign`: fix the planted mistakes in a complete panel.
+**Calculator:** none
 **Status:** Todo
 **Learning goals:**
 - Combine everything: review a complete panel drawing and find the planted mistakes.
