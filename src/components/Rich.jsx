@@ -2,6 +2,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { parseRich } from '../content/text.js';
 import { glossaryMap, termLessons, getLesson } from '../content/index.js';
+import { SymbolImage } from './Symbols.jsx';
 
 const Ctx = createContext({ open: () => {}, close: () => {} });
 export const useGlossary = () => useContext(Ctx);
@@ -40,6 +41,7 @@ function Popover({ pop, close, setPop }) {
   return (
     <div className="gpop" role="dialog" aria-label={'Definition of ' + g.term} ref={ref} style={{ left: pos.left, top: pos.top }} data-term={g.id}>
       <button className="gpop-x" aria-label="Close definition" onClick={close}>×</button>
+      {g.symbol && <div className="gpop-sym"><SymbolImage id={g.symbol} size="sm" /></div>}
       <div className="gpop-title">{g.term}{g.abbr && <span className="abbr">{g.abbr}</span>}</div>
       {g.expand && g.expand !== g.abbr && g.expand !== g.term && <div className="gpop-exp small muted">{g.abbr || g.term} = {g.expand}</div>}
       <p>{g.def}</p>
@@ -48,7 +50,7 @@ function Popover({ pop, close, setPop }) {
       <div className="gpop-foot">
         {lessons.length > 0 && <span className="small muted">In {lessons.map((l) => 'Lesson ' + (getLesson(l)?.number ?? l)).join(', ')}</span>}
         <a href={'#glossary/' + g.id} onClick={close}>Open in glossary ›</a>
-        {g.ladder && <a className="gpop-ladder" href={g.ladder} target="_blank" rel="noreferrer" data-ladder={g.id}>Also in the Ladder Logic course ↗</a>}
+        {g.ladder && <a className="gpop-ladder" href={g.ladder} target="_blank" rel="noreferrer" data-ladder={g.id}>Also in Ladder Lab ↗</a>}
       </div>
     </div>
   );

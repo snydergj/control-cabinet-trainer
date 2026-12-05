@@ -6,6 +6,7 @@ function Item({ it }) {
   if (it.t === 'line') return <polyline className={'dline k-' + (it.kind || 'power') + (it.dash ? ' dash' : '')} points={it.pts.map((p) => p.join(',')).join(' ')} fill="none" />;
   if (it.t === 'dot') return <circle className={'ddot k-' + (it.kind || 'power')} cx={it.x} cy={it.y} r="3.5" />;
   if (it.t === 'text') return <text className={'dtext k-' + (it.kind || 'power')} x={it.x} y={it.y} textAnchor={it.anchor || 'start'} fontSize={it.size || 11}>{it.text}</text>;
+  if (it.t === 'wno') return <text className="wno" x={it.x} y={it.y} textAnchor="middle" data-wire={it.text}>{it.text}</text>;
   if (it.t === 'sym') {
     const kind = it.kind || SYMBOL_KIND[it.name] || 'power';
     return (
@@ -37,7 +38,7 @@ export default function Diagram({ diagram, upTo, highlight, onPick }) {
           {layer.items.map((it, k) => <Item key={k} it={it} />)}
         </g>
       ))}
-      <g className="dkey" fontSize="10"><text x="8" y={diagram.height - 8} className="dtext sub">power = white · control = red · ground = green dashed · newest part glows amber</text></g>
+      <g className="dkey" fontSize="10"><text x="8" y={diagram.height - 8} className="dtext sub">power = white · control = violet · ground = green dashed · small numbers = wire numbers · newest part glows cyan</text></g>
     </svg>
   );
 }

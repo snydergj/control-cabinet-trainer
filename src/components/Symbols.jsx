@@ -3,6 +3,7 @@
 // control symbol along a ladder rung.
 import React from 'react';
 import { SYMBOL_NAMES } from '../content/symbolNames.js';
+import { symbolInfo } from '../content/symbols.js';
 
 const BG = '#0e1420';
 const contactBase = (nc) => (<>
@@ -13,6 +14,7 @@ const contactBase = (nc) => (<>
 export const SYMBOL_KIND = {
   supply: 'power', disconnect: 'power', fuse: 'power', 'contactor-poles': 'power', overload: 'power', motor: 'power', transformer: 'power',
   ground: 'pe', 'nc-contact': 'control', 'no-contact': 'control', coil: 'control', estop: 'control', 'push-stop': 'control', 'push-start': 'control',
+  'pb-no': 'control', 'pb-nc': 'control', lamp: 'control',
 };
 
 const SHAPES = {
@@ -54,6 +56,9 @@ const SHAPES = {
   coil: () => (<><path d="M0 -22 V-14 M0 14 V22" /><circle cx="0" cy="0" r="14" fill={BG} /></>),
   'push-stop': () => (<>{contactBase(true)}<path d="M0 0 H16 M16 -8 V8" className="stopk" /></>),
   'push-start': () => (<>{contactBase(false)}<path d="M0 0 H16 M16 -8 V8" className="startk" /></>),
+  'pb-no': () => (<>{contactBase(false)}<path d="M0 0 H16 M16 -8 V8" className="pbk" /></>),
+  'pb-nc': () => (<>{contactBase(true)}<path d="M0 0 H16 M16 -8 V8" className="pbk" /></>),
+  lamp: () => (<><path d="M0 -22 V-14 M0 14 V22" /><circle cx="0" cy="0" r="14" fill={BG} /><path d="M-10 -10 L10 10 M10 -10 L-10 10" /></>),
   estop: () => (<>{contactBase(true)}<path d="M0 0 H10" /><path d="M10 -11 Q27 0 10 11 Z" className="estopk" /></>),
 };
 
@@ -75,5 +80,18 @@ export function SymbolCard({ name, caption }) {
       </svg>
       <figcaption>{caption || 'Symbol'}</figcaption>
     </figure>
+  );
+}
+
+// A symbol drawn by registry id (CONTACT_NO, FUSE, MOTOR ...), centred and laid out the way it appears on a rung
+// (control symbols horizontal, power symbols vertical). Used by the glossary, the symbol slides and the picker.
+export function SymbolImage({ id, size = 'md', title }) {
+  const info = symbolInfo(id);
+  if (!info) return null;
+  const control = (SYMBOL_KIND[info.shape] || 'power') === 'control';
+  return (
+    <svg className={'symimg ' + size} viewBox="-44 -34 88 68" role="img" aria-label={(title || info.name) + ' symbol'} data-symbol-img={info.id}>
+      <g transform={control ? 'rotate(-90)' : ''}><SymbolShape name={info.shape} kind={SYMBOL_KIND[info.shape]} /></g>
+    </svg>
   );
 }
