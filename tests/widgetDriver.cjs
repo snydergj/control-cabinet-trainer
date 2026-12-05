@@ -69,6 +69,7 @@ const DRIVERS = {
   phases: async (page, root) => { await root.locator('[data-act="swap"]').click(); await root.locator('[data-act="lose"]').click(); },
   probes: async (page, root) => { for (const t of ['L1', 'L2', 'L1', 'PE']) await root.locator(`[data-act="probe-${t}"]`).click(); },
   faults: async (page, root) => { for (const f of ['short', 'overload', 'ground', 'open']) await root.locator(`[data-act="fault-${f}"]`).click(); },
+  symbolguide: async (page, root, w) => { for (const id of w.symbols) { await root.locator(`.symtile[data-symbol="${id}"]`).click(); await wait(60); } },
   symbols: async (page, root, w) => { for (const a of w.ask) { await root.locator(`[data-symbol="${a.symbol}"]`).click(); await wait(150); } },
   ground: async (page, root) => { const q = (a) => root.locator(`[data-act="${a}"]`); await q('fault').click(); await hold(page, q('touch')); await q('fault').click(); await q('ground').click(); await q('fault').click(); await hold(page, q('touch')); },
   transformer: async (page, root) => { await root.locator('[data-act="taps-240"]').click(); await root.locator('[data-act="taps-480"]').click(); },
