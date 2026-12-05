@@ -11,16 +11,16 @@ export const fixedNodes = () => [
 ];
 
 const refParts = () => [
-  part('qs1', 'disc30', 'QS1', 40, 150),
-  part('fu1', 'fuse15', 'FU1-3', 45, 318),
-  part('pf', 'pfuse', 'FU4-5', 330, 318),
+  part('qs1', 'disc30', 'Q1', 40, 150),
+  part('fu1', 'fuse15', 'F1-F3', 45, 318),
+  part('pf', 'pfuse', 'F4-F5', 330, 318),
   part('k1', 'k120', 'K1', 30, 480),
   part('t1', 'xfmr100', 'T1', 320, 480),
-  part('fu6', 'sfuse', 'FU6', 560, 480),
-  part('f2', 'ol55', 'F2', 30, 670),
-  part('sb1', 'estop', 'SB1', 560, 660),
-  part('sb2', 'stop', 'SB2', 690, 660),
-  part('sb3', 'start', 'SB3', 820, 660),
+  part('fu6', 'sfuse', 'F6', 560, 480),
+  part('f2', 'ol55', 'OL1', 30, 670),
+  part('sb1', 'estop', 'S1', 560, 660),
+  part('sb2', 'stop', 'S2', 690, 660),
+  part('sb3', 'start', 'S3', 820, 660),
   part('pe', 'pebar', 'PE', 860, 30),
 ];
 
@@ -40,7 +40,7 @@ const refWires = () => {
     // control transformer primary, fused, 480 V series taps
     w('fu1', 'T1', 'pf', 'L1'), w('fu1', 'T2', 'pf', 'L2'),
     w('pf', 'T1', 't1', 'H1'), w('pf', 'T2', 't1', 'H4'), w('t1', 'H2', 't1', 'H3'),
-    // control circuit: X1 - FU6 - E-stop - Stop - Start || K1 13/14 - A1 ... A2 - F2 95/96 - X2
+    // control circuit: X1 - F6 - E-stop - Stop - Start || K1 13/14 - A1 ... A2 - OL1 95/96 - X2
     w('t1', 'X1', 'fu6', 'L'), w('fu6', 'T', 'sb1', '11'), w('sb1', '12', 'sb2', '11'), w('sb2', '12', 'sb3', '13'),
     w('sb3', '14', 'k1', 'A1'), w('k1', '13', 'sb3', '13'), w('k1', '14', 'sb3', '14'),
     w('k1', 'A2', 'f2', '95'), w('f2', '96', 't1', 'X2'),
@@ -90,5 +90,5 @@ export function nextTag(defId, nodes) {
   const same = nodes.filter((n) => n.data && PARTS[n.data.defId] && PARTS[n.data.defId].role === def.role).length;
   const start = (def.tagStart || 1) + same * (def.tagCount || 1);
   if (def.role === 'pebar') return same ? 'PE' + (same + 1) : 'PE';
-  return def.tagBase + start + ((def.tagCount || 1) > 1 ? '-' + (start + def.tagCount - 1) : '');
+  return def.tagBase + start + ((def.tagCount || 1) > 1 ? '-' + def.tagBase + (start + def.tagCount - 1) : '');
 }

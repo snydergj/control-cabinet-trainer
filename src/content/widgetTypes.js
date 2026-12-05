@@ -5,7 +5,7 @@
 //   caption    one line shown above the widget (glossary links allowed)
 //   tryIt      list of "👉" steps shown under it
 //   challenge  { text, doneText, need: [event, ...] }  turns green when every event in `need` has happened
-import { SYMBOL_NAMES } from './symbolNames.js';
+import { SYMBOLS, SYMBOL_IDS } from './symbols.js';
 import { validateRungs, tagsOf } from '../engine/rungs.js';
 
 export const POWER_PARTS = ['supply', 'disconnect', 'fuses', 'contactor', 'overload', 'motor'];
@@ -28,21 +28,23 @@ export const WIDGET_TYPES = {
   phases: { doc: 'Three-phase waves, swap two wires, lose a phase.', events: () => ['swap', 'lose'] },
   probes: { doc: 'Tap two supply terminals to "measure" between them.', events: () => ['ll', 'lpe'] },
   faults: { doc: 'Short circuit, overload, ground fault, open wire: which part protects.', events: () => ['short', 'overload', 'ground', 'open'] },
-  symbols: { doc: 'Tap the right drawing symbol. Config: ask [{symbol,name}], choices [symbol names].', events: () => ['solved'],
+  symbolguide: { doc: 'Teach symbols: tap a card to read name, meaning and how to spot it; optional ungraded warm-up. Config: symbols [registry ids from src/content/symbols.js].', events: () => ['all-seen'],
+    validate: (w) => { const e = []; if (!Array.isArray(w.symbols) || w.symbols.length < 2) e.push('symbolguide needs symbols[] (2+)'); (w.symbols || []).forEach((id) => { if (!SYMBOLS[id]) e.push(`symbol "${id}" is not in src/content/symbols.js (known: ${SYMBOL_IDS.join(', ')})`); }); return e; } },
+  symbols: { doc: 'The symbol test: tap the right drawing symbol. Config: ask [{symbol: id, name}], choices [ids]. Only ask for symbols an earlier slide taught (a test checks this).', events: () => ['solved'],
     validate: (w) => { const e = []; if (!Array.isArray(w.ask) || !w.ask.length) e.push('symbols needs ask[]'); if (!Array.isArray(w.choices) || w.choices.length < 3) e.push('symbols needs choices[] (3+)');
-      (w.ask || []).forEach((a) => { if (!SYMBOL_NAMES.includes(a.symbol)) e.push(`ask symbol "${a.symbol}" unknown`); if (!a.name) e.push('ask item needs a name'); if (!(w.choices || []).includes(a.symbol)) e.push(`choices must include "${a.symbol}"`); });
-      (w.choices || []).forEach((c) => { if (!SYMBOL_NAMES.includes(c)) e.push(`choice "${c}" unknown`); }); return e; } },
+      (w.ask || []).forEach((a) => { if (!SYMBOLS[a.symbol]) e.push(`ask symbol "${a.symbol}" unknown`); if (!a.name) e.push('ask item needs a name'); if (!(w.choices || []).includes(a.symbol)) e.push(`choices must include "${a.symbol}"`); });
+      (w.choices || []).forEach((c) => { if (!SYMBOLS[c]) e.push(`choice "${c}" unknown`); }); return e; } },
   powerpath: { doc: 'The live power path. Config: parts (subset of POWER_PARTS, in order), controls (STARTER_CONTROLS).', events: () => STARTER_EVENTS,
     validate: (w) => { const e = []; const parts = w.parts || []; if (!parts.length) e.push('powerpath needs parts[]');
       parts.forEach((p) => { if (!POWER_PARTS.includes(p)) e.push(`unknown part "${p}"`); });
       const idx = parts.map((p) => POWER_PARTS.indexOf(p)); if (idx.some((v, i) => i && v <= idx[i - 1])) e.push('parts must be in power-flow order');
       (w.controls || []).forEach((c) => { if (!STARTER_CONTROLS.includes(c)) e.push(`unknown control "${c}"`); }); return e; } },
-  starter: { doc: 'The whole starter with the Start/Stop circuit attached. Config: controls.', events: (w) => [...STARTER_EVENTS, ...rungEvents([{ logic: ['NC:ESTOP', 'NC:STOP', { or: [['NO:START'], ['K:K1']] }, 'NC:OL'], coil: 'K1' }])],
+  starter: { doc: 'The whole starter with the Start/Stop circuit attached. Config: controls.', events: (w) => [...STARTER_EVENTS, ...rungEvents([{ logic: ['NC:ESTOP_PB', 'NC:STOP_PB', { or: [['NO:START_PB'], ['K:K1']] }, 'NC:MOTOR_OL'], coil: 'K1' }])],
     validate: (w) => (w.controls || []).filter((c) => !STARTER_CONTROLS.includes(c)).map((c) => `unknown control "${c}"`) },
   ground: { doc: 'Ground wire vs ground fault.', events: () => ['grounded-fault', 'ungrounded-fault'] },
   transformer: { doc: 'Transformer tap jumpers and the resulting coil voltage.', events: () => ['right', 'wrong'] },
   shortfuse: { doc: 'A short circuit on control wiring, with or without a fuse.', events: () => ['fuse-saved', 'no-fuse'] },
-  stopcmp: { doc: 'NC Stop vs NO Stop + relay, with a Cut the wire button on each side.', events: () => ['L:cut:STOP', 'R:cut:STOP', 'L:press:STOP', 'R:press:STOP', 'L:press:START', 'R:press:START', 'L:on:K1', 'R:on:K1', 'L:off:K1', 'R:off:K1'] },
+  stopcmp: { doc: 'NC Stop vs NO Stop + relay, with a Cut the wire button on each side.', events: () => ['L:cut:STOP_PB', 'R:cut:STOP_PB', 'L:press:STOP_PB', 'R:press:STOP_PB', 'L:press:START_PB', 'R:press:START_PB', 'L:on:K1', 'R:on:K1', 'L:off:K1', 'R:off:K1'] },
   rungs: { doc: 'Hardwired rung lab. Config: rungs (see src/engine/rungs.js), devices [{tag,label,kind:pb|latch|switch,wiring,color,cuttable}], outputs [{coil,label,show:motor|lamp}].',
     events: (w) => rungEvents(w.rungs || [], w.devices),
     validate: (w) => { const e = validateRungs(w.rungs); if (e.length) return e; const { devices } = tagsOf(w.rungs);

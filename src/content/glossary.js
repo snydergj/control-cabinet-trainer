@@ -43,7 +43,7 @@ const BASE = [
   E('one-line-diagram', 'one-line diagram', null, 'A simplified drawing that shows three-phase power as one line, so you can see the order of the parts.', 'Used in this lesson to show how power flows from the supply to the motor.', ['symbol', 'ladder-diagram']),
   E('ladder-diagram', 'ladder diagram', null, 'A drawing of a control circuit with two vertical rails and horizontal rungs, like a ladder.', 'The standard way to show control wiring such as Start/Stop circuits.', ['control-circuit', 'one-line-diagram']),
   E('symbol', 'symbol', null, 'A standard little picture that stands for a part on a drawing.', 'Lets anyone read a drawing without needing photos of the parts.', ['one-line-diagram', 'device-tag']),
-  E('device-tag', 'device-tag', null, 'The short label for one part, like K1 or FU2: a letter for the type plus a number.', 'Matches the part on the drawing to the part in the panel.', ['symbol']),
+  E('device-tag', 'device-tag', null, 'The short label for one part, like K1 or F2: one letter for the type plus a number.', 'Matches the part on the drawing to the part in the panel.', ['symbol']),
   E('terminal', 'terminal', null, 'A connection point on a device where a wire is attached, usually with a screw.', 'Each terminal has a label so you know where each wire belongs.', ['conductor', 'device-tag']),
   // ---- standards ----
   E('ul-508a', 'UL 508A', 'UL 508A', 'A safety standard for industrial control panels, published by UL. It covers how panels are built, wired and protected.', 'The standard this course uses as its main reference. Lessons cite section numbers only.', ['nec', 'enclosure']),
@@ -51,9 +51,9 @@ const BASE = [
   // ---- power path ----
   E('supply', 'incoming supply', null, 'The power coming into the panel from the building: L1, L2, L3 and a ground wire.', 'Where the one-line diagram starts.', ['source', 'line-conductor', 'ground']),
   E('feeder', 'feeder', null, 'The cable or conduit run that brings power from the main distribution to your panel.', 'Connects the building supply to the panel disconnect.', ['supply']),
-  E('disconnect', 'disconnect switch', 'QS', 'A big handle switch that turns off all power to the panel so it can be worked on safely.', 'Your main off switch and the place you lock out before touching anything.', ['lockout-tagout', 'supply']),
+  E('disconnect', 'disconnect switch', 'Q', 'A big handle switch that turns off all power to the panel so it can be worked on safely.', 'Your main off switch and the place you lock out before touching anything.', ['lockout-tagout', 'supply']),
   E('lockout-tagout', 'lockout/tagout', 'LOTO', 'A safety procedure: switch power off, put your personal padlock and tag on the disconnect, and prove it is dead before working.', 'Keeps anyone from turning power back on while you work.', ['disconnect']),
-  E('fuse', 'fuse', 'FU', 'A part with a thin link inside that melts and opens the circuit if too much current flows.', 'Protects wiring and equipment from short circuits.', ['short-circuit', 'branch-circuit', 'time-delay-fuse']),
+  E('fuse', 'fuse', 'F', 'A part with a thin link inside that melts and opens the circuit if too much current flows.', 'Protects wiring and equipment from short circuits.', ['short-circuit', 'branch-circuit', 'time-delay-fuse']),
   E('branch-circuit', 'branch circuit', null, 'The wiring and protection that runs from the last protective device out to the load. Here, from the fuses to the motor.', 'Needs its own fuses sized for the motor.', ['fuse', 'motor']),
   E('time-delay-fuse', 'time-delay fuse', null, 'A fuse that tolerates a brief surge, like a motor starting, but still opens quickly on a real short circuit.', 'Common for motor circuits because motors draw extra current when they start.', ['fuse', 'short-circuit']),
   E('short-circuit', 'short circuit', null, 'An unintended path with almost no resistance, so a huge current flows instantly.', 'The fault that fuses exist to stop.', ['fuse', 'overcurrent']),
@@ -94,6 +94,11 @@ const BASE = [
   E('lamp', 'pilot light', null, 'placeholder', 'Shows the state of a machine at a glance: green for running, red for stopped.', ['output', 'energized']),
   E('safety-relay', 'safety relay', null, 'placeholder', 'Machines that need a certified emergency stop wire the E-stop through one of these.', ['e-stop', 'fail-safe']),
   E('latch', 'latch', null, 'placeholder', 'A seal-in latches the coil on until Stop is pressed.', ['seal-in', 'energized']),
+  // ---- schematic symbols (each has a drawing; see src/content/symbols.js, shown on the card and in the popover) ----
+  E('no-contact', 'NO contact symbol', null, 'The drawing symbol for a normally open contact: two short bars with a gap between them. The gap shows that no current can pass until the device is pressed or energized.', 'Start buttons, the seal-in contact and many relay contacts are drawn this way.', ['no', 'nc-contact', 'pb-no', 'auxiliary-contact']),
+  E('nc-contact', 'NC contact symbol', null, 'The drawing symbol for a normally closed contact: the same two bars with a slanted line across them. The line means the path is closed at rest and opens when the device is pressed or energized.', 'Stop buttons, the E-stop and the overload contact are drawn this way.', ['nc', 'no-contact', 'pb-nc', 'fail-safe']),
+  E('pb-no', 'pushbutton (NO) symbol', null, 'A normally open contact with a short push stem. Pressing the stem closes the contact; letting go springs it open again.', 'The Start button is drawn this way.', ['pb', 'no', 'no-contact']),
+  E('pb-nc', 'pushbutton (NC) symbol', null, 'A normally closed contact with a short push stem. Pressing the stem opens the contact; letting go springs it closed again.', 'The Stop button is drawn this way.', ['pb', 'nc', 'nc-contact']),
   E('wire-break', 'wire break', null, 'A loose or cut wire. The circuit opens, so nothing flows through it any more.', 'In a stop circuit a wire break must make the machine stop, which is why stop devices are wired normally closed.', ['nc', 'fail-safe']),
 ];
 
@@ -104,9 +109,16 @@ const BASE = [
 // Deep link to a term in THIS course (same shape as the ladder course: <base>#glossary/<id>).
 export const CABINET_BASE = 'https://snydergj.github.io/control-cabinet-trainer/';
 export const cabinetUrl = (id) => CABINET_BASE + '#glossary/' + id;
+// Which registry symbol (src/content/symbols.js) each glossary entry shows. Shared ids with the Ladder course are kept:
+// no/pb -> PB_NO, nc -> PB_NC, lamp -> LAMP, motor -> MOTOR.
+export const SYMBOL_FOR = {
+  'no-contact': 'CONTACT_NO', 'nc-contact': 'CONTACT_NC', coil: 'COIL', 'pb-no': 'PB_NO', 'pb-nc': 'PB_NC', fuse: 'FUSE', ol: 'OVERLOAD', motor: 'MOTOR',
+  disconnect: 'DISCONNECT', contactor: 'CONTACTOR_POLES', 'control-transformer': 'TRANSFORMER', ground: 'GROUND', 'e-stop': 'ESTOP', lamp: 'LAMP',
+  no: 'PB_NO', nc: 'PB_NC', pb: 'PB_NO', contact: 'CONTACT_NO', 'auxiliary-contact': 'CONTACT_NO', pole: 'CONTACT_NO',
+};
 export const GLOSSARY = BASE.map((g) => {
   const s = LADDER_SHARED[g.id];
-  const out = { ...g, url: cabinetUrl(g.id), expand: g.expand || null, aka: g.aka || [], shared: null, ladder: null };
+  const out = { ...g, url: cabinetUrl(g.id), expand: g.expand || null, aka: g.aka || [], shared: null, ladder: null, symbol: SYMBOL_FOR[g.id] || null };
   if (s) {
     out.expand = s.expand; out.aka = s.aka; out.shared = s.mode; out.ladder = ladderUrl(g.id);
     if (s.mode === 'same') out.def = s.def;
