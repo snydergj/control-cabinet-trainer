@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { shuffle } from '../engine/rand.js';
 import Rich from './Rich.jsx';
+import Calculator from './Calculator.jsx';
+import { href } from '../routes.js';
 import { explainWrongAnswer } from '../data/quiz.js';
 import { PARTS, WIRE_COLORS, SCENARIO } from '../data/parts.js';
 import { runChecks, wiringList, SEVERITY } from '../engine/rules.js';
@@ -36,21 +38,22 @@ export function QuizView({ lesson, passed, onPass, onNext, nextLabel, api }) {
     return (
       <section id="quizView" className="view quiz">
         <div className={'qresult ' + (ok ? 'good' : 'bad')} id="quizResult">
-          <h2>{ok ? 'Test passed' : 'Not yet'}</h2>
+          <h2>{ok ? 'Quiz passed' : 'Not yet'}</h2>
           <p className="big">{score} / {QUIZ.length}</p>
-          <p>{ok ? (lesson.build ? 'Build is unlocked. Time to put it on the backplate.' : 'Nice work. Lesson complete.') : `You need ${PASS_MARK} of ${QUIZ.length}. Re-read the slides you missed and try again.`}</p>
-          {ok ? <button className="btn primary" id="goBuild" onClick={onNext}>{nextLabel}</button> : <div className="tools center"><button className="btn" id="retryQuiz" onClick={retry}>Try again</button><a className="btn" href={`#/lesson/${lesson.id}/learn/1`}>Review the slides</a></div>}
+          <p>{ok ? (lesson.build ? 'Build is unlocked. Time to put what you learned to work.' : 'Nice work. Lesson complete.') : `You need ${PASS_MARK} of ${QUIZ.length}. Go back to the slides you missed, then retry.`}</p>
+          {ok ? <button className="btn primary" id="goBuild" onClick={onNext}>{nextLabel}</button> : <div className="tools center"><button className="btn" id="retryQuiz" onClick={retry}>Retry</button><a className="btn" id="backToSlides" href={href.lesson(lesson)}>Back to the slides</a></div>}
         </div>
       </section>
     );
   }
   return (
     <section id="quizView" className="view quiz">
-      <div className="viewhead"><div><h2>Step 2 · Test</h2><p className="muted">Pass mark {PASS_MARK} of {QUIZ.length}.{lesson.build ? ' Passing unlocks Build.' : ''}{passed ? ' (Already passed. Retake any time.)' : ''}</p></div>
+      <div className="viewhead"><div><h2>Step 2 · Quiz</h2><p className="muted">Pass mark {PASS_MARK} of {QUIZ.length}.{lesson.build ? ' Passing unlocks Build.' : ''}{passed ? ' (Already passed. Retake any time.)' : ''}</p></div>
         <div className="qprog">Question {i + 1} / {QUIZ.length} · score {score}</div></div>
       <div className="qcard" data-qid={q.id}>
         <div className="qtopic">{q.topic}</div>
         <p className="qtext"><Rich text={q.q} /></p>
+        {q.calc && <Calculator id={q.calc} compact />}
         <div className="qopts">
           {q.opts.map((o, k) => {
             const cls = picked === null ? '' : o.ok ? 'right' : k === picked ? 'wrong' : 'dim';
@@ -115,7 +118,7 @@ export function ReviewView({ nodes, edges, onBack }) {
       </div>
       <div className="panel wiring"><h3>Wiring list</h3>
         <table className="tbl" id="wireTable"><thead><tr><th>Wire no.</th><th>From</th><th>To</th><th>Type / color</th></tr></thead>
-          <tbody>{rows.map((w) => <tr key={w.id}><td className="mono">{w.wire}</td><td className="mono">{w.from}</td><td className="mono">{w.to}</td><td><span className="swatch" style={{ background: WIRE_COLORS[w.kind] }} />{w.kind === 'power' ? 'Power, black' : w.kind === 'control' ? 'AC control, red' : w.kind === 'pe' ? 'PE, green' : 'Mixed (check!)'}</td></tr>)}
+          <tbody>{rows.map((w) => <tr key={w.id}><td className="mono">{w.wire}</td><td className="mono">{w.from}</td><td className="mono">{w.to}</td><td><span className="swatch" style={{ background: WIRE_COLORS[w.kind] }} />{w.kind === 'power' ? 'Power, black (training colour)' : w.kind === 'control' ? 'AC control, violet (training colour)' : w.kind === 'pe' ? 'PE, green' : 'Mixed (check!)'}</td></tr>)}
             {rows.length === 0 && <tr><td colSpan="4" className="muted">No wires yet.</td></tr>}</tbody></table>
       </div>
     </section>

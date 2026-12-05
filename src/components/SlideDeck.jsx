@@ -4,6 +4,8 @@ import Diagram from './Diagram.jsx';
 import Figure from './Figures.jsx';
 import { SymbolCard } from './Symbols.jsx';
 import Widget from './widgets/index.jsx';
+import Calculator from './Calculator.jsx';
+import SeeAlso from './SeeAlso.jsx';
 import { WidgetCtx } from './widgets/common.jsx';
 import { firstUseMap, slideFields, parseRich } from '../content/text.js';
 import { glossaryMap, GLOSSARY, termLessons } from '../content/index.js';
@@ -51,7 +53,7 @@ export default function SlideDeck({ lesson, index, onIndex, onFinish, onTip = ()
   return (
     <section id="learnView" className="view deck" data-slide={slide.id} data-index={i}>
       <div className="deckhead">
-        <div><h2>Step 1 · Learn</h2><p className="muted small">{lesson.title}</p></div>
+        <div><h2>Step 1 · Slides</h2><p className="muted small">{lesson.title}</p></div>
         <div className="slidecount" id="slideCount" aria-live="polite">Slide {i + 1} / {n}</div>
       </div>
       {trail.length > 0 && (
@@ -90,7 +92,8 @@ export default function SlideDeck({ lesson, index, onIndex, onFinish, onTip = ()
             </div>
           )}
           {slide.remember && <div className="remember"><b>Remember:</b> {R('remember', slide.remember)}</div>}
-          {slide.note && <p className="snote small muted">{R('note', slide.note)}</p>}
+          {slide.note && <p className="snote small muted" data-note="real-world"><b>In the real world:</b> {R('note', slide.note)}</p>}
+          {slide.brands && <p className="snote small muted" data-note="brands"><b>Some brands call this:</b> {R('brands', slide.brands)}</p>}
           {slide.abbrTable && (
             <div className="sblock" id="abbrTable"><h4>Abbreviations in this lesson</h4>
               <table className="tbl abbrs"><tbody>{abbrRows.map((r) => <tr key={r.id}><td className="mono term-label">{r.abbr}</td><td>{r.expand}</td></tr>)}</tbody></table>
@@ -106,6 +109,7 @@ export default function SlideDeck({ lesson, index, onIndex, onFinish, onTip = ()
             {slide.widget && <Widget key={slide.id} w={slide.widget} />}
           </WidgetCtx.Provider>
           {slide.figure && !slide.widget && <Figure name={slide.figure} />}
+          {slide.calc && <Calculator id={slide.calc} />}
           {slide.layer != null && lesson.diagram && !(slide.widget && slide.widget.type === 'explorer') && (
             <div className="diagwrap"><div className="diaglabel small muted">The drawing so far</div><Diagram diagram={lesson.diagram} upTo={slide.layer} highlight={slide.highlight} /></div>
           )}
@@ -120,8 +124,9 @@ export default function SlideDeck({ lesson, index, onIndex, onFinish, onTip = ()
         </div>
         {i < n - 1
           ? <button className="btn primary" id="slideNext" onClick={() => onIndex(i + 1)}>Next ›</button>
-          : <button className="btn primary" id="toQuiz" onClick={onFinish}>Take the test ›</button>}
+          : <button className="btn primary" id="toQuiz" onClick={onFinish}>Take the Quiz ›</button>}
       </div>
+      {i === n - 1 && <SeeAlso items={lesson.seeAlso} />}
       <p className="hint small muted">Tip: use the ← and → arrow keys. Tap any underlined word for its meaning.</p>
     </section>
   );
