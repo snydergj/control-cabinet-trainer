@@ -7,6 +7,11 @@ import { lessonsByTerm } from '../src/content/index.js';
 import { parseRich, slideFields, lessonTexts, firstUseMap, termIdsIn } from '../src/content/text.js';
 import { SYMBOL_NAMES, FIGURE_NAMES } from '../src/content/symbolNames.js';
 import { validateWidget, WIDGET_TYPES } from '../src/content/widgetTypes.js';
+import { SYMBOLS, CORE_SYMBOLS } from '../src/content/symbols.js';
+import { SYMBOL_FOR } from '../src/content/glossary.js';
+import { CALCS } from '../src/content/calcs.js';
+import { validateBuild } from '../src/engine/minibuild.js';
+import { SEE_ALSO_KINDS, COURSES } from '../src/content/courses.js';
 import { LADDER_SHARED, LADDER_BASE, ladderUrl } from '../src/content/ladderShared.js';
 import { tipPool } from '../src/data/tips.js';
 import { TIPS } from '../src/data/tips.js';
@@ -91,6 +96,9 @@ for (const l of LESSONS) {
       if (s.symbol) ok(SYMBOL_NAMES.includes(s.symbol), `${w}: symbol "${s.symbol}" exists`);
       ok(['power', 'control', 'signal', 'general'].includes(s.section), `${w}: section is power, control, signal or general`);
       ok(s.tag, `${w}: has a tag`);
+      for (const t of String(s.tag).split(/,\s*/)) ok(/^(PE|OL\d+|[QFKSHMTGBX]\d+(:\d+)?)(\s.*)?$/.test(t) || /^[A-Z]\d+$/.test(t.split(' ')[0]) || t === 'PE', `${w}: tag "${t}" is one letter plus a number (OL is the only two-letter exception; style guide section 5)`);
+      ok(typeof s.note === 'string' && s.note.length > 20, `${w}: has a real-world note`);
+      ok(!/\b(QS|FU|SB|CR|MS)\d/.test(JSON.stringify(s.tag)), `${w}: no old two-letter tags`);
       ok(s.analogy, `${w}: has a real-world analogy`);
       ok(s.what && s.usedFor, `${w}: has what + usedFor`);
       ok(Array.isArray(s.terminals) && s.terminals.length >= 1 && s.terminals.every((t) => t.label && t.meaning), `${w}: terminal labels with meanings`);
@@ -104,6 +112,8 @@ for (const l of LESSONS) {
       ok(r.length <= 60 && !/["“”]/.test(r), `${w}: ref "${r}" is a section number only (no quoted text)`);
     }
   });
+  ok(l.slides.length <= 20 || !!l.lengthException, `${l.id}: at most 20 slides (${l.slides.length}) unless it documents a lengthException`);
+  ok(l.number === 1 || (l.slides.length >= 12 && l.slides.length <= 20), `${l.id}: 12-20 slides (${l.slides.length})`);
   ok(widgets / l.slides.length >= 0.7, `${l.id}: interactive widgets on most slides (${widgets}/${l.slides.length})`);
   ok(l.slides[l.slides.length - 1].type === 'recap', `${l.id}: the last slide is a recap`);
   ok(l.slides[0].type === 'intro', `${l.id}: the first slide is an intro`);
@@ -115,7 +125,7 @@ for (const l of LESSONS) {
     for (const it of layer.items) {
       if (it.t === 'sym') ok(SYMBOL_NAMES.includes(it.name), `${l.id} layer ${layer.id}: symbol "${it.name}" exists`);
       else if (it.t === 'line') ok(Array.isArray(it.pts) && it.pts.length >= 2, `${l.id} layer ${layer.id}: line has points`);
-      else ok(['dot', 'text'].includes(it.t), `${l.id} layer ${layer.id}: item type ${it.t} is known`);
+      else ok(['dot', 'text', 'wno'].includes(it.t), `${l.id} layer ${layer.id}: item type ${it.t} is known`);
     }
   });
 
@@ -162,8 +172,31 @@ for (const l of LESSONS) {
     ok(x.opts.filter((o) => o.ok).length === 1, `${x.id}: exactly one correct option`);
     ok(x.opts.every((o) => o.text && o.why && !/\[\[/.test(o.text)), `${x.id}: every option has text and a prewritten explanation (no links in option text)`);
   }
-  // build scenario flag
-  if (l.build) ok(l.build.scenario === 'm1', `${l.id}: build scenario "${l.build.scenario}" is known`);
+  // Build: lesson 1 uses the wiring canvas; every later lesson needs a rule-graded mini-Build
+  ok(!!l.build, `${l.id}: has a Build`);
+  if (l.build && l.build.scenario) ok(l.build.scenario === 'm1', `${l.id}: build scenario "${l.build.scenario}" is known`);
+  else if (l.build) { ok(l.build.kind === 'mini', `${l.id}: build kind is mini`); const errs = validateBuild(l.build); ok(errs.length === 0, `${l.id}: mini-build is valid and its solution passes: ${errs.join('; ')}`); }
+  if (l.number >= 2) ok(!!(l.build && l.build.kind === 'mini'), `${l.id}: lessons 2-21 have a rule-graded mini-Build`);
+  // see-also card (max 3, one per kind, known courses)
+  ok(Array.isArray(l.seeAlso) && l.seeAlso.length >= 1 && l.seeAlso.length <= 3, `${l.id}: see-also card has 1-3 links`);
+  const kinds = new Set();
+  for (const x of l.seeAlso || []) { ok(SEE_ALSO_KINDS[x.kind] && !kinds.has(x.kind), `${l.id}: see-also kind "${x.kind}" is known and used once`); kinds.add(x.kind); ok(COURSES[x.course] && x.title && (x.lesson != null || x.term), `${l.id}: see-also link has course, title and lesson or term`); }
+  // calculators referenced by slides exist
+  for (const sl of l.slides) if (sl.calc) ok(CALCS[sl.calc], `${l.id} ${sl.id}: calculator "${sl.calc}" exists`);
+  // the symbol test only asks what the symbol guide taught earlier
+  const taught = new Set();
+  for (const sl of l.slides) {
+    if (sl.widget && sl.widget.type === 'symbolguide') sl.widget.symbols.forEach((x) => taught.add(x));
+    if (sl.widget && sl.widget.type === 'symbols') {
+      for (const a of sl.widget.ask) { ok(taught.has(a.symbol), `${l.id} ${sl.id}: picker asks ${a.symbol}, which an earlier symbol-guide slide teaches`); ok(CORE_SYMBOLS.includes(a.symbol), `${l.id} ${sl.id}: ${a.symbol} is a core symbol`); }
+      ok(taught.size >= 1, `${l.id} ${sl.id}: a symbol-guide slide comes first`);
+    }
+  }
+  // widget tags: single-letter device tags or UPPER_SNAKE program tags (no bare START/STOP/ESTOP)
+  for (const sl of l.slides) {
+    const devs = (sl.widget && sl.widget.devices) || [];
+    for (const d of devs) { ok(/^([A-Z]\d+|[A-Z][A-Z0-9]*_[A-Z0-9_]+)$/.test(d.tag), `${l.id} ${sl.id}: widget tag "${d.tag}" is UPPER_SNAKE like START_PB`); if (d.desig) ok(/^(OL\d+|[A-Z]\d+)$/.test(d.desig), `${l.id} ${sl.id}: designation "${d.desig}" is one letter plus a number`); }
+  }
 }
 
 // ---------------- roadmap / curriculum ----------------
@@ -179,26 +212,52 @@ for (const r of ROADMAP) {
 const blocks = cur.split(/^## Lesson /m).slice(1);
 blocks.forEach((b) => {
   const n = Number(b.match(/^(\d+):/)[1]);
-  ok(/\*\*Build scenario:\*\* (Yes|No)/.test(b), `CURRICULUM.md lesson ${n}: has a Build scenario line`);
+  ok(/\*\*Build:\*\* \S/.test(b), `CURRICULUM.md lesson ${n}: has a Build line`);
+  ok(/\*\*Calculator:\*\* \S/.test(b), `CURRICULUM.md lesson ${n}: has a Calculator line`);
   for (const k of ['Learning goals', 'Components', 'New glossary terms', 'Status']) ok(b.includes(`**${k}:**`), `CURRICULUM.md lesson ${n}: has ${k}`);
-  const wantsBuild = ROADMAP.find((r) => r.number === n).build;
-  ok((/\*\*Build scenario:\*\* Yes/.test(b)) === wantsBuild, `CURRICULUM.md lesson ${n}: Build scenario matches roadmap.js`);
+  ok(ROADMAP.find((r) => r.number === n).build === true, `roadmap.js lesson ${n}: every lesson has a Build`);
 });
 ok(fs.existsSync(path.join(root, 'CONTENT_GUIDE.md')), 'CONTENT_GUIDE.md exists');
-// dated plan: lesson 1 on 2026-12-03, one lesson a day, lesson 21 on 2026-12-23
-const dayOf = (n) => { const d = new Date(Date.UTC(2026, 11, 3 + n - 1)); return d.toISOString().slice(0, 10); };
+// dated plan: lesson 1 shipped 2026-12-03; the series was paused, so lesson 2 is 2026-12-06 and then one lesson a day to lesson 21 on 2026-12-25
+const dayOf = (n) => { const d = n === 1 ? new Date(Date.UTC(2026, 11, 3)) : new Date(Date.UTC(2026, 11, 6 + n - 2)); return d.toISOString().slice(0, 10); };
 blocks.forEach((b) => {
   const n = Number(b.match(/^(\d+):/)[1]);
   const m = b.match(/\*\*Date:\*\* (\d{4}-\d\d-\d\d)/);
   ok(m && m[1] === dayOf(n), `CURRICULUM.md lesson ${n}: Date is ${dayOf(n)} (${m && m[1]})`);
   ok(cur.includes(`| ${n} |`) && new RegExp(`\\| ${n} \\|[^\\n]*${dayOf(n)}`).test(cur), `CURRICULUM.md plan table row for lesson ${n} on ${dayOf(n)}`);
 });
-ok(dayOf(21) === '2026-12-23' && dayOf(2) === '2026-12-04', 'plan runs lesson 2 on Dec 4 to lesson 21 on Dec 23');
+ok(dayOf(21) === '2026-12-25' && dayOf(2) === '2026-12-06' && dayOf(1) === '2026-12-03', 'plan runs lesson 1 on Dec 3, lesson 2 on Dec 6 to lesson 21 on Dec 25');
 const guide = fs.readFileSync(path.join(root, 'CONTENT_GUIDE.md'), 'utf8');
-for (const k of ['LESSON_FORMAT.md', '8 questions', 'pass mark of 7', 'recap', 'widget', 'ladder-logic-trainer']) ok(guide.includes(k), `CONTENT_GUIDE.md mentions "${k}"`);
-// the quiz step is called Test, not Check
+for (const k of ['LESSON_FORMAT.md', '8 questions', 'pass mark of 7', 'recap', 'widget', 'ladder-logic-trainer', 'Cabinet Lab', 'Quiz', 'Build', 'mini-Build', 'symbols.js', 'shared circuit playground', 'calculator', 'Report an issue', 'seeAlso', 'section number']) ok(guide.includes(k), `CONTENT_GUIDE.md mentions "${k}"`);
+// the quiz step is called Quiz (style guide v1.1): never Check, never Test
+
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-for (const [n, t] of [['README.md', readme], ['CONTENT_GUIDE.md', guide], ['CURRICULUM.md', cur]]) ok(!/Learn\s*(\/|→|›|,|·)\s*Check\b/i.test(t) && !/take the check\b/i.test(t) && !/pass(ing)? the check\b/i.test(t), `${n}: the quiz step is called Test`);
+for (const [n, t] of [['README.md', readme], ['CONTENT_GUIDE.md', guide], ['CURRICULUM.md', cur]]) {
+  ok(!/Learn\s*(\/|→|›|,|·)\s*(Check|Test)\b/i.test(t) && !/take the (check|test)\b/i.test(t) && !/pass(ing)? the (check|test)\b/i.test(t) && !/\bthe test step\b/i.test(t), `${n}: the quiz step is called Quiz`);
+  ok(!/CABINET\/\/LAB/.test(t), `${n}: the course is called Cabinet Lab, not CABINET//LAB`);
+}
+ok(/Cabinet Lab/.test(readme), 'README.md uses the name Cabinet Lab');
+// glossary symbols: every registry symbol has a glossary term, and every term's symbol exists
+section('symbols and glossary');
+for (const [id, sy] of Object.entries(SYMBOLS)) {
+  ok(SYMBOL_NAMES.includes(sy.shape), `symbol ${id}: drawing "${sy.shape}" exists`);
+  ok(/^[A-Z][A-Z0-9_]*$/.test(id), `symbol ${id}: id is UPPER_SNAKE`);
+  ok(sy.name && sy.meaning && sy.look && sy.designation, `symbol ${id}: has name, meaning, look and designation`);
+  const g = GLOSSARY.find((x) => x.id === sy.term);
+  ok(g, `symbol ${id}: glossary entry "${sy.term}" exists`);
+  ok(g && g.symbol === id || (g && SYMBOL_FOR[g.id] === id) || (g && g.symbol && SYMBOLS[g.symbol]), `symbol ${id}: glossary entry "${sy.term}" shows a symbol`);
+}
+ok(CORE_SYMBOLS.length === 8, `eight core symbols (${CORE_SYMBOLS.length})`);
+for (const g of GLOSSARY) if (g.symbol) ok(SYMBOLS[g.symbol], `${g.id}: glossary symbol "${g.symbol}" is in the registry`);
+ok(GLOSSARY.filter((g) => g.symbol).length >= 12, 'at least 12 glossary terms show a symbol');
+// shared symbol ids match the ladder course when its folder is on this box
+const ladderGl = '/workspace/ladder-trainer/glossary.js';
+if (fs.existsSync(ladderGl)) { const t = fs.readFileSync(ladderGl, 'utf8'); for (const id of ['PB_NO', 'PB_NC', 'MOTOR', 'LAMP']) ok(new RegExp('\\b' + id + '\\b').test(t) && SYMBOLS[id] && SYMBOLS[id].shared === 'ladder', `symbol id ${id} matches the ladder course`); }
+// no raw-CDN links anywhere (the Pages URL is the only home)
+section('links');
+const bad = 'git' + 'hack';
+const scan = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { if (['node_modules', 'dist', '.git'].includes(f.name)) continue; const full = path.join(d, f.name); if (f.isDirectory()) scan(full); else if (/\.(js|jsx|mjs|cjs|css|html|md|json|yml|yaml)$/.test(f.name) && !/docs[\\/]assets/.test(full)) ok(!fs.readFileSync(full, 'utf8').toLowerCase().includes(bad), `${path.relative(root, full)}: no ${bad} link`); } };
+scan(root);
 // tips
 section('pro tips');
 for (const [id, t] of Object.entries(TIPS)) ok(t.text && t.text.length > 20 && t.text.length <= 260, `${id}: tip text length`);

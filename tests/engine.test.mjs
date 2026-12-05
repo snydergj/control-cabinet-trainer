@@ -28,5 +28,15 @@ const empty = runChecks(fixedNodes(), []);
 ok(!empty.clean && ids(empty).includes('R14'), 'empty backplate is not clean: ' + show(empty));
 const wl = wiringList(referenceBuild().nodes, referenceBuild().edges);
 ok(wl.length === referenceBuild().edges.length && wl.some((r) => r.wire === 'X1'), 'wiring list has a row per wire with wire numbers (' + wl.length + ')');
+// node-based wire numbers (style guide section 5): control nodes 1..5 in rung order, same number at both ends of a node
+const nums = Object.fromEntries(wl.map((r) => [r.from + '>' + r.to, r.wire]));
+const ctl = (a, b) => wl.find((r) => (r.from === a && r.to === b) || (r.from === b && r.to === a));
+ok(ctl('F6:T', 'S1:11').wire === '1' && ctl('S1:12', 'S2:11').wire === '2' && ctl('S2:12', 'S3:13').wire === '3' && ctl('S3:14', 'K1:A1').wire === '4' && ctl('K1:A2', 'OL1:95').wire === '5', 'control wires are numbered 1-5 in rung order');
+ok(ctl('K1:13', 'S3:13').wire === '3' && ctl('K1:14', 'S3:14').wire === '4', 'the seal-in contact shares the Start nodes (3 and 4)');
+ok(wl.find((r) => r.from === 'T1:X1').wire === 'X1' && wl.find((r) => r.from === 'OL1:96').wire === 'X2', 'transformer secondary nodes are named X1 and X2');
+const byNode = {}; let sameNodeOk = true;
+for (const r of wl) { (byNode[r.wire] = byNode[r.wire] || []).push(r); }
+ok(Object.keys(byNode).length < wl.length, 'several wires share a node number');
+ok(['L1', 'L2', 'L3', 'PE'].every((n) => byNode[n]), 'L1 L2 L3 PE keep their names');
 console.log(fails ? `\n${fails} FAILED` : '\nALL ENGINE TESTS PASSED');
 process.exit(fails ? 1 : 0);
