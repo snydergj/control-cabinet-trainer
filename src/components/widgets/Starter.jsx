@@ -5,12 +5,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { HoldBtn, ToggleBtn, RungDrawing, RungDevices, OutputIcon, useEmit, useRungs } from './common.jsx';
 
 import { POWER_PARTS } from '../../content/widgetTypes.js';
-const PH = ['#ff6b78', '#ffb020', '#38bdf8'], DEAD = '#3b4b6b', XW = [46, 76, 106];
-const FULL_RUNGS = [{ logic: ['NC:ESTOP', 'NC:STOP', { or: [['NO:START'], ['K:K1']] }, 'NC:OL'], coil: 'K1', label: 'coil' }];
+import { PHASE } from '../../content/palette.js';
+const PH = PHASE, DEAD = '#3b4b6b', XW = [46, 76, 106];
+const FULL_RUNGS = [{ logic: ['NC:ESTOP_PB', 'NC:STOP_PB', { or: [['NO:START_PB'], ['K:K1']] }, 'NC:MOTOR_OL'], coil: 'K1', label: 'coil' }];
 const FULL_DEVICES = [
-  { tag: 'ESTOP', label: 'E-STOP', kind: 'latch', wiring: 'NC', color: 'yellow' },
-  { tag: 'STOP', label: 'STOP', kind: 'pb', wiring: 'NC', color: 'red' },
-  { tag: 'START', label: 'START', kind: 'pb', wiring: 'NO', color: 'green' },
+  { tag: 'ESTOP_PB', desig: 'S1', label: 'E-STOP', kind: 'latch', wiring: 'NC', color: 'red' },
+  { tag: 'STOP_PB', desig: 'S2', label: 'STOP', kind: 'pb', wiring: 'NC', color: 'red' },
+  { tag: 'START_PB', desig: 'S3', label: 'START', kind: 'pb', wiring: 'NO', color: 'green' },
+  { tag: 'MOTOR_OL', desig: 'OL1', hidden: true },
 ];
 
 function Seg({ y1, y2, live }) {
@@ -36,7 +38,7 @@ export default function Starter({ w }) {
   const afterFuse = afterDisc.map((v, i) => (has('fuses') && blown[i] ? 0 : v));
   const controlSupply = !!(afterFuse[0] && afterFuse[1]);
   const rb = useRungs(FULL_RUNGS, { supply: full && controlSupply });
-  useEffect(() => { if (full) rb.setDev('OL', tripped); }, [tripped]); // eslint-disable-line
+  useEffect(() => { if (full) rb.setDev('MOTOR_OL', tripped); }, [tripped]); // eslint-disable-line
   const coilOn = full ? !!rb.solved.coils.K1 : !!(coilHeld && controlSupply && !tripped);
   const afterK = has('contactor') ? (coilOn ? afterFuse : [0, 0, 0]) : afterFuse;
   const nLive = afterK.reduce((a, b) => a + b, 0);
@@ -116,7 +118,7 @@ export default function Starter({ w }) {
               <g className={'phandle' + (disc ? ' on' : ' off') + (locked ? ' locked' : '')} transform={`translate(150 ${ym - 24})`} onClick={toggleDisc} role="button" aria-label="Disconnect handle" style={{ cursor: 'pointer' }}>
                 <rect width="78" height="48" rx="8" /><text x="39" y="22" textAnchor="middle" className="ptitle2">{disc ? 'ON' : 'OFF'}</text><text x="39" y="38" textAnchor="middle" className="psub2">{locked ? '🔒 locked out' : 'handle'}</text>
               </g>
-              <text className="ptitle" x="244" y={ym - 4}>Disconnect QS1</text><text className="psub" x="244" y={ym + 12}>{disc ? 'ON: power passes through' : 'OFF: load side is dead'}</text>
+              <text className="ptitle" x="244" y={ym - 4}>Disconnect Q1</text><text className="psub" x="244" y={ym + 12}>{disc ? 'ON: power passes through' : 'OFF: load side is dead'}</text>
             </g>
           );
           if (r.id === 'fuses') return (
@@ -126,7 +128,7 @@ export default function Starter({ w }) {
                 <g key={i} className={'pfuse' + (blown[i] ? ' blown' : '')} data-fuse={i} onClick={() => blowN(i)} role="button" aria-label={`Fuse L${i + 1}`} style={{ cursor: 'pointer' }}>
                   <rect x={x - 7} y={ym - 14} width="14" height="28" rx="2" />{blown[i] ? <text x={x} y={ym + 5} textAnchor="middle" className="pblown">✖</text> : <line x1={x} y1={ym - 11} x2={x} y2={ym + 11} />}
                 </g>))}
-              <text className="ptitle" x="150" y={ym - 4}>Branch fuses FU1–3</text>
+              <text className="ptitle" x="150" y={ym - 4}>Branch fuses F1–F3</text>
               <text className="psub" x="150" y={ym + 12}>{blown.some(Boolean) ? `Blown: ${blown.map((b, i) => (b ? 'L' + (i + 1) : null)).filter(Boolean).join(', ')}. Click a fuse to swap it.` : 'All three intact. Click a fuse to blow it.'}</text>
             </g>
           );
@@ -148,7 +150,7 @@ export default function Starter({ w }) {
                 <line x1="14" y1="30" x2="30" y2="30" className="pcont" /><line x1="64" y1="30" x2="82" y2="30" className="pcont" /><line x1="30" y1="30" x2={tripped ? 56 : 64} y2={tripped ? 18 : 30} className="pcont blade" />
                 <rect x="8" y="42" width="80" height="6" rx="3" className="pbarbg" /><rect x="8" y="42" width={80 * heat} height="6" rx="3" className="pbarfg" />
               </g>
-              <text className="ptitle" x="256" y={ym - 6}>Overload relay F2</text><text className="psub" x="256" y={ym + 10}>{tripped ? 'TRIPPED: contact open' : heat > 0.15 ? 'Heating up…' : 'Cool: contact closed'}</text>
+              <text className="ptitle" x="256" y={ym - 6}>Overload relay OL1</text><text className="psub" x="256" y={ym + 10}>{tripped ? 'TRIPPED: contact open' : heat > 0.15 ? 'Heating up…' : 'Cool: contact closed'}</text>
             </g>
           );
           if (r.id === 'motor') return (
@@ -170,8 +172,8 @@ export default function Starter({ w }) {
       </svg>
       {full && (
         <div className="ppcontrol">
-          <RungDrawing rungs={FULL_RUNGS} solved={rb.solved} />
-          <RungDevices devices={FULL_DEVICES.map((d) => ({ ...d, cuttable: (w.cuttable || []).includes(d.tag) }))} rb={rb} />
+          <RungDrawing rungs={FULL_RUNGS} solved={rb.solved} devices={FULL_DEVICES} />
+          <RungDevices devices={FULL_DEVICES.filter((d) => !d.hidden).map((d) => ({ ...d, cuttable: (w.cuttable || []).includes(d.tag) }))} rb={rb} />
         </div>
       )}
       <div className="wctrls">

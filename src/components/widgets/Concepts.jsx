@@ -2,7 +2,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Rich from '../Rich.jsx';
 import Diagram from '../Diagram.jsx';
-import { SymbolShape, SYMBOL_KIND } from '../Symbols.jsx';
+import { SymbolShape, SYMBOL_KIND, SymbolImage } from '../Symbols.jsx';
+import { SYMBOLS, symbolInfo } from '../../content/symbols.js';
+import { PHASE } from '../../content/palette.js';
 import { HoldBtn, ToggleBtn, RungDrawing, RungDevices, OutputIcon, useEmit, useRungs, useWidgetCtx } from './common.jsx';
 
 // ---------- voltage, current, resistance ----------
@@ -53,7 +55,7 @@ export function Phases({ w }) {
   const { emit } = useEmit();
   const [swapped, setSwapped] = useState(false), [lost, setLost] = useState(false);
   const wave = (ph) => { let d = ''; for (let x = 0; x <= 840; x += 8) d += (x ? 'L' : 'M') + (x - 420) + ' ' + (-Math.sin((x / 840) * Math.PI * 4 + ph) * 22).toFixed(1) + ' '; return d; };
-  const cols = ['#ff6b78', '#ffb020', '#38bdf8'];
+  const cols = PHASE;
   const names = swapped ? ['L2', 'L1', 'L3'] : ['L1', 'L2', 'L3'];
   const state = lost ? 'single' : swapped ? 'reverse' : 'forward';
   return (
@@ -81,7 +83,7 @@ export function Probes({ w }) {
   const note = a && b ? ((a === 'PE' || b === 'PE') ? 'Line to ground: about 277 V on a typical 480 V system. Still deadly.' : 'Between any two of L1, L2, L3 you get the full 480 V.') : a ? `Red probe on ${a}. Now tap the second terminal.` : 'Tap one terminal for the red probe, then another for the black probe.';
   return (
     <div className="probes" data-a={a || ''} data-b={b || ''} data-reading={reading}>
-      <div className="pterms">{['L1', 'L2', 'L3', 'PE'].map((t, i) => <button key={t} type="button" data-act={'probe-' + t} className={'wbtn pterm' + (a === t ? ' red' : b === t ? ' blk' : '')} style={{ borderColor: i < 3 ? ['#ff6b78', '#ffb020', '#38bdf8'][i] : '#25e07c' }} onClick={() => pick(t)}>{t}</button>)}</div>
+      <div className="pterms">{['L1', 'L2', 'L3', 'PE'].map((t, i) => <button key={t} type="button" data-act={'probe-' + t} className={'wbtn pterm' + (a === t ? ' red' : b === t ? ' blk' : '')} style={{ borderColor: i < 3 ? PHASE[i] : '#25e07c' }} onClick={() => pick(t)}>{t}</button>)}</div>
       <div className="meter"><div className="mread" data-act="reading">{reading}</div><div className="mlabel">AC volts · be careful, this is only a model</div></div>
       <p className="freadout small">{note}</p>
     </div>
@@ -107,22 +109,79 @@ export function Faults({ w }) {
   );
 }
 
-// ---------- tap the symbol ----------
+// ---------- meet the symbols (teaching, optional ungraded warm-up) ----------
+// Config: symbols [registry ids]. Tap a card to read what it is. "Warm-up" hides the names first and lets you guess;
+// guesses are never scored or saved.
+export function SymbolGuide({ w }) {
+  const { emit } = useEmit();
+  const ids = w.symbols;
+  const [sel, setSel] = useState(null); const [seen, setSeen] = useState(() => new Set());
+  const [warm, setWarm] = useState(false); const [guess, setGuess] = useState({});
+  const pick = (id) => { setSel(id); setSeen((s) => { const n = new Set(s).add(id); if (n.size === ids.length) emit('all-seen'); return n; }); };
+  const info = sel ? symbolInfo(sel) : null;
+  const hidden = warm && sel && guess[sel] == null;
+  const options = useMemo(() => { // the right name plus three others, in a fixed (not random) order so tests are stable
+    if (!sel) return [];
+    const others = ids.filter((x) => x !== sel); const start = ids.indexOf(sel);
+    const three = [0, 1, 2].map((k) => others[(start + k) % others.length]).filter((x, k, a) => a.indexOf(x) === k);
+    const out = [...three]; out.splice(start % (three.length + 1), 0, sel); return out;
+  }, [sel, ids]);
+  const knew = Object.entries(guess).filter(([k, v]) => k === v).length;
+  const answered = Object.keys(guess).length;
+  return (
+    <div className="sguide" data-seen={seen.size} data-warm={warm ? '1' : '0'}>
+      <div className="sg-tools">
+        <button type="button" className={'btn sm' + (warm ? ' on' : '')} id="warmToggle" aria-pressed={warm} onClick={() => { setWarm((v) => !v); }}>{warm ? 'Warm-up on (not graded)' : 'Try a quick warm-up first'}</button>
+        {warm && <span className="small muted" role="status">What do you already know? Nothing here is scored. {answered > 0 && <>You knew <b>{knew}</b> of {answered} so far.</>}</span>}
+      </div>
+      <div className="sgrid sg-cards">{ids.map((id) => {
+        const i = SYMBOLS[id];
+        return (
+          <button key={id} type="button" className={'symtile' + (sel === id ? ' cur' : '') + (seen.has(id) ? ' seen' : '')} data-symbol={id} onClick={() => pick(id)} aria-pressed={sel === id} aria-label={warm && guess[id] == null ? 'unnamed symbol' : i.name + ' symbol'}>
+            <SymbolImage id={id} size="sm" />
+            <span className="symname">{warm && guess[id] == null ? '?' : i.short}</span>
+          </button>
+        );
+      })}</div>
+      <div className="sg-info" aria-live="polite" data-sel={sel || ''}>
+        {!info && <p className="muted">Tap a symbol to read what it is.</p>}
+        {info && hidden && (
+          <div className="sg-guess" data-guess-for={sel}>
+            <p><b>What do you think this one is?</b> <span className="muted small">Not graded, just to find out what you already know.</span></p>
+            <div className="sg-opts">{options.map((o) => <button key={o} type="button" className="btn sm" data-guess={o} onClick={() => setGuess((g) => ({ ...g, [sel]: o }))}>{SYMBOLS[o].name}</button>)}</div>
+          </div>
+        )}
+        {info && !hidden && (
+          <div className="sg-detail">
+            {warm && guess[sel] != null && <p className={'sg-fb ' + (guess[sel] === sel ? 'knew' : 'notyet')}>{guess[sel] === sel ? '✔ You already knew this one.' : '➜ Not quite, and that is fine. Here is what it is.'}</p>}
+            <h4>{info.name} <span className="mono tag">{info.designation}</span></h4>
+            <p>{info.meaning}</p>
+            <p className="small muted"><b>Spot it:</b> {info.look}</p>
+            <a className="chip-sm" href={'#glossary/' + info.term} data-gloss-link={info.term}>Glossary entry ›</a>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------- tap the symbol (the test) ----------
+// Config: ask [{ symbol: id, name }], choices [ids]. Only test symbols an earlier slide taught.
 export function SymbolPicker({ w }) {
   const { emit } = useEmit();
-  const ask = w.ask; const [i, setI] = useState(0); const [msg, setMsg] = useState(''); const [score, setScore] = useState(0);
+  const ask = w.ask; const [i, setI] = useState(0); const [msg, setMsg] = useState(''); const [score, setScore] = useState(0); const [misses, setMisses] = useState(0);
   const done = i >= ask.length;
-  const choose = (name) => {
+  const choose = (id) => {
     if (done) return;
-    if (name === ask[i].symbol) { setMsg('✔ Yes! That is ' + ask[i].name + '.'); setScore((s) => s + 1); setI(i + 1); if (i + 1 === ask.length) emit('solved'); }
-    else setMsg('✖ Not that one. Look for ' + ask[i].name + '.');
+    if (id === ask[i].symbol) { setMsg('✔ Yes! That is ' + ask[i].name + '.'); setScore((s) => s + 1); setI(i + 1); if (i + 1 === ask.length) emit('solved'); }
+    else { setMisses((m) => m + 1); setMsg('✖ Not that one, that is ' + (SYMBOLS[id] ? SYMBOLS[id].name.toLowerCase() : id) + '. Look for ' + ask[i].name + '.'); }
   };
   return (
-    <div className="spick" data-index={i} data-done={done ? '1' : '0'}>
-      <p className="freadout"><b>{done ? `All ${ask.length} found!` : `Tap the symbol for: ${ask[i].name}`}</b></p>
-      <div className="sgrid">{w.choices.map((n) => (
-        <button key={n} type="button" className="wbtn sbtn" data-symbol={n} onClick={() => choose(n)} aria-label={'symbol ' + n}>
-          <svg viewBox="-44 -34 88 68"><g transform={SYMBOL_KIND[n] === 'control' ? 'rotate(-90)' : ''}><SymbolShape name={n} kind={SYMBOL_KIND[n] || 'power'} /></g></svg>
+    <div className="spick" data-index={i} data-done={done ? '1' : '0'} data-misses={misses}>
+      <p className="freadout"><b>{done ? `All ${ask.length} found!` : `Tap the symbol for: ${ask[i].name}`}</b> <span className="muted small">{!done && `(${i + 1} of ${ask.length})`}</span></p>
+      <div className="sgrid">{w.choices.map((id) => (
+        <button key={id} type="button" className="wbtn sbtn" data-symbol={id} onClick={() => choose(id)} aria-label={'symbol ' + (SYMBOLS[id] ? SYMBOLS[id].name : id)}>
+          <SymbolImage id={id} size="sm" />
         </button>))}</div>
       <p className="freadout small" aria-live="polite">{msg}</p>
     </div>
@@ -207,12 +266,12 @@ export function ShortFuse({ w }) {
       <svg viewBox="0 0 440 130" className="flowsvg" role="img" aria-label="Control transformer secondary with a fuse and a short circuit">
         <rect x="20" y="40" width="60" height="50" rx="8" className="xcore" /><text x="50" y="70" textAnchor="middle" className="ptitle2">T1</text>
         <line x1="80" y1="52" x2={fuse ? 150 : 330} y2="52" className={'sw ' + (state === 'hot' ? 'hot' : shorted && fuse ? 'dead' : 'live')} />
-        {fuse && <g><rect x="150" y="40" width="40" height="24" rx="4" className={'gfuse' + (blown ? ' blown' : '')} /><text x="170" y="56" textAnchor="middle" className="psub2">{blown ? '✖ FU6' : 'FU6'}</text></g>}
+        {fuse && <g><rect x="150" y="40" width="40" height="24" rx="4" className={'gfuse' + (blown ? ' blown' : '')} /><text x="170" y="56" textAnchor="middle" className="psub2">{blown ? '✖ F6' : 'F6'}</text></g>}
         {fuse && <line x1="190" y1="52" x2="330" y2="52" className={'sw ' + (blown ? 'dead' : 'live')} />}
         <rect x="330" y="40" width="80" height="50" rx="8" className="xcore" /><text x="370" y="70" textAnchor="middle" className="ptitle2">control</text>
         <line x1="80" y1="78" x2="330" y2="78" className={'sw ' + (blown ? 'dead' : state === 'hot' ? 'hot' : 'live')} />
         {shorted && <text x="250" y="48" className="gspark2">⚡</text>}
-        <text x="20" y="116" className="ftxt wbold">{state === 'ok' ? 'Normal: 120 V reaches the control devices.' : state === 'blown' ? 'Short circuit: FU6 blew in an instant. The wire stayed cool.' : 'No fuse: huge current, the wire overheats. Fire risk!'}</text>
+        <text x="20" y="116" className="ftxt wbold">{state === 'ok' ? 'Normal: 120 V reaches the control devices.' : state === 'blown' ? 'Short circuit: F6 blew in an instant. The wire stayed cool.' : 'No fuse: huge current, the wire overheats. Fire risk!'}</text>
       </svg>
       <div className="wctrls"><ToggleBtn act="fuse" on={fuse} onClick={() => { setFuse((f) => !f); setShorted(false); }}>{fuse ? '🛡 Fuse fitted' : '⛔ No fuse'}</ToggleBtn><ToggleBtn act="short" on={shorted} onClick={() => setShorted((s) => !s)}>{shorted ? '↺ Clear the short' : '⚡ Short the 120 V wiring'}</ToggleBtn></div>
     </div>
@@ -233,25 +292,25 @@ export function Checklist({ w }) {
 }
 
 // ---------- NC + stop vs NO + relay: cut the wire ----------
-const L_RUNGS = [{ logic: ['NC:STOP', { or: [['NO:START'], ['K:K1']] }], coil: 'K1', label: 'motor coil' }];
-const R_RUNGS = [{ logic: ['NO:STOP'], coil: 'CR1', label: 'stop relay' }, { logic: ['KB:CR1', { or: [['NO:START'], ['K:K1']] }], coil: 'K1', label: 'motor coil' }];
+const L_RUNGS = [{ logic: ['NC:STOP_PB', { or: [['NO:START_PB'], ['K:K1']] }], coil: 'K1', label: 'motor coil' }];
+const R_RUNGS = [{ logic: ['NO:STOP_PB'], coil: 'K2', label: 'stop relay' }, { logic: ['KB:K2', { or: [['NO:START_PB'], ['K:K1']] }], coil: 'K1', label: 'motor coil' }];
 function Side({ kind }) {
   const left = kind === 'L';
   const rungs = left ? L_RUNGS : R_RUNGS;
   const rb = useRungs(rungs, { prefix: kind + ':' });
-  const k1 = !!rb.solved.coils.K1; const cut = !!rb.s.cut.STOP; const pressed = !!rb.s.dev.STOP;
+  const k1 = !!rb.solved.coils.K1; const cut = !!rb.s.cut.STOP_PB; const pressed = !!rb.s.dev.STOP_PB;
   const hazard = !left && cut && k1;
-  const devices = [{ tag: 'STOP', label: 'STOP', kind: 'pb', wiring: left ? 'NC' : 'NO', color: 'red', cuttable: true }, { tag: 'START', label: 'START', kind: 'pb', wiring: 'NO', color: 'green' }];
+  const devices = [{ tag: 'STOP_PB', desig: 'S2', label: 'STOP', kind: 'pb', wiring: left ? 'NC' : 'NO', color: 'red', cuttable: true }, { tag: 'START_PB', desig: 'S3', label: 'START', kind: 'pb', wiring: 'NO', color: 'green' }];
   return (
     <div className={'side ' + (left ? 'good' : 'bad')} data-kind={left ? 'nc' : 'no'} data-motor={k1 ? '1' : '0'} data-cut={cut ? '1' : '0'} data-hazard={hazard ? '1' : '0'}>
       <div className="shead"><b>{left ? 'Stop wired NC' : 'Stop wired NO + relay'}</b><span className={'stag ' + (left ? 'ok' : 'no')}>{left ? 'FAIL-SAFE' : 'NOT FAIL-SAFE'}</span></div>
-      <p className="small muted">{left ? 'The Stop contact is in series with the coil. Closed at rest.' : 'Stop only energizes relay CR1; CR1\'s NC contact is in series with the coil.'}</p>
-      <RungDrawing rungs={rungs} solved={rb.solved} />
+      <p className="small muted">{left ? 'The Stop contact is in series with the coil. Closed at rest.' : 'Stop only energizes relay K2; K2\'s NC contact is in series with the coil.'}</p>
+      <RungDrawing rungs={rungs} solved={rb.solved} devices={devices} />
       <RungDevices devices={devices} rb={rb} />
       <OutputIcon out={{ coil: 'K1', label: 'Motor', onText: 'RUNNING', offText: 'STOPPED' }} on={k1} />
       <p className={'sresult small' + (hazard ? ' haz' : '')}>{
         left ? (cut ? 'Wire cut: the coil loses power at once and the motor will not start. You notice immediately. That is fail-safe.' : pressed ? 'Stop pressed: the NC contact opens and the motor stops.' : 'Normal: Start runs it, Stop stops it.')
-          : (cut ? (k1 ? 'Wire cut: the motor keeps running and pressing STOP does nothing. DANGEROUS.' : 'Wire cut: the relay can never energize, so the motor can run with no working Stop.') : pressed ? 'Stop pressed: CR1 energizes, its NC contact opens, motor stops.' : 'Normal: works the same as the left side...until a wire breaks.')}</p>
+          : (cut ? (k1 ? 'Wire cut: the motor keeps running and pressing STOP does nothing. DANGEROUS.' : 'Wire cut: the relay can never energize, so the motor can run with no working Stop.') : pressed ? 'Stop pressed: K2 energizes, its NC contact opens, motor stops.' : 'Normal: works the same as the left side...until a wire breaks.')}</p>
     </div>
   );
 }
@@ -262,7 +321,7 @@ export function RungLabWidget({ w }) {
   const rb = useRungs(w.rungs);
   return (
     <div className="rlab" data-coils={Object.entries(rb.solved.coils).filter(([, v]) => v).map(([k]) => k).join(' ')}>
-      <RungDrawing rungs={w.rungs} solved={rb.solved} />
+      <RungDrawing rungs={w.rungs} solved={rb.solved} devices={w.devices} />
       <RungDevices devices={w.devices} rb={rb} />
       <div className="wouts">{(w.outputs || []).map((o) => <OutputIcon key={o.coil} out={o} on={!!rb.solved.coils[o.coil]} />)}</div>
     </div>

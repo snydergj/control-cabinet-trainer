@@ -1,11 +1,11 @@
 import React from 'react';
 import { WidgetFrame } from './common.jsx';
 import Starter from './Starter.jsx';
-import { Flow, AcDc, Phases, Probes, Faults, SymbolPicker, Explorer, GroundLab, XfmrLab, ShortFuse, Checklist, StopCompare, RungLabWidget } from './Concepts.jsx';
+import { Flow, AcDc, Phases, Probes, Faults, SymbolPicker, SymbolGuide, Explorer, GroundLab, XfmrLab, ShortFuse, Checklist, StopCompare, RungLabWidget } from './Concepts.jsx';
 
 // widget type -> component. The list of valid types lives in src/content/widgetTypes.js (kept in sync by a test).
 export const WIDGETS = {
-  flow: Flow, acdc: AcDc, phases: Phases, probes: Probes, faults: Faults, symbols: SymbolPicker, explorer: Explorer,
+  flow: Flow, acdc: AcDc, phases: Phases, probes: Probes, faults: Faults, symbols: SymbolPicker, symbolguide: SymbolGuide, explorer: Explorer,
   powerpath: Starter, starter: Starter, ground: GroundLab, transformer: XfmrLab, shortfuse: ShortFuse, checklist: Checklist,
   stopcmp: StopCompare, rungs: RungLabWidget,
 };
