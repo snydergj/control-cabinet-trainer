@@ -11,6 +11,12 @@ import { QuizView, ReviewView, FindingList } from './components/Views.jsx';
 import SlideDeck from './components/SlideDeck.jsx';
 import GlossaryPage from './components/GlossaryPage.jsx';
 import Home from './components/Home.jsx';
+import MiniBuild from './components/MiniBuild.jsx';
+import Feedback from './components/Feedback.jsx';
+import { BUILD_EXAMPLES } from './content/buildExamples.js';
+import { parseHash as parseRoute, href, STEP_LABELS } from './routes.js';
+import { lockInfo } from './engine/progress.js';
+import { COURSE } from './config.js';
 import { GlossaryProvider } from './components/Rich.jsx';
 import { LESSONS, getLesson } from './content/index.js';
 import { runChecks } from './engine/rules.js';
@@ -81,7 +87,7 @@ function Palette({ armed, setArmed }) {
   );
 }
 
-function Builder({ nodes, setNodes, onNodesChange, edges, setEdges, onEdgesChange, tips, apiRef }) {
+function Builder({ nodes, setNodes, onNodesChange, edges, setEdges, onEdgesChange, tips, apiRef, onClean }) {
   const rf = useReactFlow();
   const wrap = useRef(null);
   const [armed, setArmed] = useState(null);
@@ -127,10 +133,11 @@ function Builder({ nodes, setNodes, onNodesChange, edges, setEdges, onEdgesChang
 
   const check = useCallback(() => {
     const r = runChecks(nodes, edges); setResult(r);
+    if (r.clean && onClean) onClean();
     const f = r.findings.find((x) => x.mistake && tipPool.mistake(x.mistake).length);
     if (f) tips.offer('mistake:' + f.mistake, tipPool.mistake(f.mistake), 'after mistake: ' + f.title);
     return r;
-  }, [nodes, edges, tips]);
+  }, [nodes, edges, tips, onClean]);
   useEffect(() => { setResult(null); }, [edges.length, nodes.length]);
 
   const setBuild = useCallback((b) => { setNodes(b.nodes); setEdges(b.edges); setCoils(new Set()); setTimeout(() => rf.fitView({ padding: 0.04 }), 30); }, [setNodes, setEdges, rf]);
@@ -174,7 +181,7 @@ function Builder({ nodes, setNodes, onNodesChange, edges, setEdges, onEdgesChang
         <div className="panel" id="livePanel">
           <h3>Live test</h3>
           <div className="livebtns">
-            <button className={'btn sm' + (inputs.disc ? ' on' : '')} id="liveDisc" onClick={() => setInputs((s) => ({ ...s, disc: !s.disc }))}>QS1 {inputs.disc ? 'ON' : 'OFF'}</button>
+            <button className={'btn sm' + (inputs.disc ? ' on' : '')} id="liveDisc" onClick={() => setInputs((s) => ({ ...s, disc: !s.disc }))}>Q1 {inputs.disc ? 'ON' : 'OFF'}</button>
             <button className="btn sm green" id="liveStart" {...hold('startPressed')}>Start (hold)</button>
             <button className="btn sm red" id="liveStop" {...hold('stopPressed')}>Stop (hold)</button>
             <button className={'btn sm estop' + (inputs.estopOpen ? ' on' : '')} id="liveEstop" onClick={() => setInputs((s) => ({ ...s, estopOpen: !s.estopOpen }))}>{inputs.estopOpen ? 'E-stop latched (twist)' : 'E-stop'}</button>
@@ -222,31 +229,25 @@ function useTips() {
   return useMemo(() => ({ log, toast, show, offer, cfg, gate: gate.current, on, setOn, dismiss: () => setToast(null) }), [log, toast, show, offer, on, setOn]);
 }
 
-const STEP_LABELS = { learn: 'Learn', quiz: 'Test', build: 'Build', review: 'Review' };
+const go = (hash) => { window.location.hash = String(hash).replace(/^#/, ''); };
+const parseHash = () => parseRoute(window.location.hash);
 
-// ---- tiny hash router: #/  #/glossary[/id]  #/lesson/<id>[/<step>[/<slide>]] ----
-// Same shapes as the Ladder Logic course (#home, #lesson/N, #lesson/N/s/K, #lesson/N/quiz, #lesson/N/build, #glossary/<id>);
-// the longer forms #/lesson/lesson-01/learn/3 keep working.
-const lessonKey = (x) => (/^\d+$/.test(x) ? 'lesson-' + String(x).padStart(2, '0') : x);
-function parseHash() {
-  const parts = window.location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-  if (parts[0] === 'glossary') return { view: 'glossary', id: parts[1] || null, key: 'glossary' };
-  if (parts[0] === 'lesson' && parts[1]) {
-    const id = lessonKey(parts[1]);
-    if (parts[2] === 's') { const slide = Math.max(1, parseInt(parts[3] || '1', 10) || 1); return { view: 'lesson', lessonId: id, step: 'learn', slide, key: `lesson/${id}/learn` }; }
-    const step = ['learn', 'quiz', 'build', 'review'].includes(parts[2]) ? parts[2] : 'learn';
-    const slide = Math.max(1, parseInt(parts[3] || '1', 10) || 1);
-    return { view: 'lesson', lessonId: id, step, slide, key: `lesson/${id}/${step}` };
-  }
-  return { view: 'home', key: 'home' };
+function DemoBuild({ name }) {
+  const b = BUILD_EXAMPLES[name];
+  return (
+    <section className="view build mini" id="demoBuild">
+      <div className="viewhead"><div><h2>Build framework demo</h2><p className="muted">Examples: {Object.keys(BUILD_EXAMPLES).map((k) => <a key={k} className="chip-sm" href={'#demo/build/' + k}>{k}</a>)}</p></div></div>
+      {b ? <MiniBuild key={name} build={b} fixedKey={name} /> : <p className="muted">Pick an example above.</p>}
+    </section>
+  );
 }
-const go = (path) => { window.location.hash = path; };
 
 export default function App() {
   const saved = useRef(load()).current;
   const [route, setRoute] = useState(parseHash());
   useEffect(() => { const f = () => setRoute(parseHash()); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
   const [passed, setPassed] = useState(saved.passedLessons || (saved.passed ? { 'lesson-01': true } : {}));
+  const [built, setBuilt] = useState(saved.builtLessons || {});
   const init = saved.nodes && saved.nodes.length ? { nodes: saved.nodes, edges: saved.edges || [] } : { nodes: fixedNodes(), edges: [] };
   const [nodes, setNodes, onNodesChange] = useNodesState(init.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(init.edges);
@@ -256,14 +257,16 @@ export default function App() {
 
   const lesson = route.view === 'lesson' ? getLesson(route.lessonId) : null;
   const step = route.view === 'lesson' && lesson ? route.step : null;
-  const steps = lesson ? (lesson.build ? ['learn', 'quiz', 'build', 'review'] : ['learn', 'quiz']) : [];
+  const canvasBuild = !!(lesson && lesson.build && lesson.build.scenario);
+  const miniBuild = !!(lesson && lesson.build && lesson.build.kind === 'mini');
+  const steps = lesson ? (canvasBuild ? ['learn', 'quiz', 'build', 'review'] : miniBuild ? ['learn', 'quiz', 'build'] : ['learn', 'quiz']) : [];
   const isPassed = lesson ? !!passed[lesson.id] : false;
   const locked = (k) => (k === 'build' || k === 'review') && !isPassed;
 
-  useEffect(() => { save({ passedLessons: passed, nodes: nodes.map(({ id, type, position, data, deletable }) => ({ id, type, position, data: { defId: data.defId, tag: data.tag }, deletable })), edges: edges.map(({ id, source, sourceHandle, target, targetHandle }) => ({ id, source, sourceHandle, target, targetHandle })) }); }, [passed, nodes, edges]);
+  useEffect(() => { save({ passedLessons: passed, builtLessons: built, nodes: nodes.map(({ id, type, position, data, deletable }) => ({ id, type, position, data: { defId: data.defId, tag: data.tag }, deletable })), edges: edges.map(({ id, source, sourceHandle, target, targetHandle }) => ({ id, source, sourceHandle, target, targetHandle })) }); }, [passed, built, nodes, edges]);
   useEffect(() => { document.body.dataset.step = step || route.view; window.scrollTo(0, 0); }, [step, route.view, route.key]);
   // a locked step in the URL falls back to Learn
-  useEffect(() => { if (lesson && locked(route.step)) go(`/lesson/${lesson.id}/learn/1`); }); // eslint-disable-line
+  useEffect(() => { if (lesson && (locked(route.step) || !steps.includes(route.step))) go(href.lesson(lesson)); }); // eslint-disable-line
 
   // idle tip while on Build
   useEffect(() => {
@@ -276,11 +279,12 @@ export default function App() {
     return () => { clearTimeout(t); ev.forEach((x) => window.removeEventListener(x, arm)); };
   }, [step, tips]);
 
-  const gotoStep = (k) => { if (!lesson || locked(k)) return; go(`/lesson/${lesson.id}/${k}${k === 'learn' ? '/1' : ''}`); };
+  const gotoStep = (k) => { if (!lesson || locked(k) || !steps.includes(k)) return; go(href.lesson(lesson, k)); };
   useEffect(() => {
     window.CCT = {
-      version: '0.3.0', LLM_CONFIG, goto: gotoStep, step: () => step, route: () => route,
+      version: '0.4.0', LLM_CONFIG, built: () => ({ ...built }), course: COURSE.name, goto: gotoStep, step: () => step, route: () => route,
       open: (lessonId, st = 'learn', slide = 1) => go(`/lesson/${lessonId}/${st}/${slide}`), home: () => go('/'), glossary: (id) => go('/glossary' + (id ? '/' + id : '')),
+      slideIds: (lessonId) => (getLesson(lessonId)?.slides || []).map((x) => x.id),
       lessons: LESSONS.map((l) => ({ id: l.id, slides: l.slides.length, quiz: l.quiz.questions.length })),
       loadReference: () => buildApi.current?.setBuild(referenceBuild()),
       loadVariant: (k) => buildApi.current?.setBuild(variantBuild(k)),
@@ -298,47 +302,60 @@ export default function App() {
     if (kind === 'widget') tips.offer('widget:' + arg, tipPool.widget(arg), 'while you play with it');
     else if (kind === 'slide') tips.offer('general', tipPool.general(), 'a quick tip');
   }, [tips]);
-  const slideIndex = route.view === 'lesson' ? route.slide - 1 : 0;
+  const slideIndex = route.view === 'lesson' ? (route.slideId && lesson ? Math.max(0, lesson.slides.findIndex((x) => x.id === route.slideId)) : route.slide - 1) : 0;
   useEffect(() => { if (step === 'learn' && slideIndex > 0) onTip('slide'); }, [step, slideIndex, lesson && lesson.id]); // eslint-disable-line
   const markPassed = () => lesson && setPassed((p) => ({ ...p, [lesson.id]: true }));
+  const markBuilt = useCallback(() => lesson && setBuilt((p) => (p[lesson.id] ? p : { ...p, [lesson.id]: true })), [lesson]);
+  const lock = lesson ? lockInfo(lesson.number, LESSONS, { passed, built }) : null;
+  const curSlide = lesson && step === 'learn' ? lesson.slides[Math.max(0, Math.min(slideIndex, lesson.slides.length - 1))] : null;
 
   return (
     <GlossaryProvider routeKey={route.key + ':' + (route.slide || '')}>
       <div className="app">
         <header className="top">
           <a className="brand" href="#/" aria-label="Home: lesson picker"><div className="logo"><span /><span /><span /></div>
-            <div><h1>CABINET<span>//</span>LAB</h1><p className="sub">Control cabinet trainer · beginner lessons</p></div></a>
+            <div><h1>Cabinet Lab</h1><p className="sub">Control panels, step by step · beginner lessons</p></div></a>
           {lesson && (
             <nav id="stepper" className="stepper" aria-label={lesson.title}>
               <span className="lessonchip">Lesson {lesson.number}</span>
               {steps.map((k, i) => (
                 <React.Fragment key={k}>{i > 0 && <span className="chev">›</span>}
-                  <button data-step={k} aria-current={step === k ? 'step' : undefined} aria-disabled={locked(k) ? 'true' : 'false'} className={(step === k ? 'cur ' : '') + (locked(k) ? 'locked' : '')} onClick={() => gotoStep(k)} title={locked(k) ? 'Pass the test to unlock' : ''}>
+                  <button data-step={k} aria-current={step === k ? 'step' : undefined} aria-disabled={locked(k) ? 'true' : 'false'} className={(step === k ? 'cur ' : '') + (locked(k) ? 'locked' : '')} onClick={() => gotoStep(k)} title={locked(k) ? 'Pass the Quiz (7 of 8) to unlock' : ''}>
                     <span className="n">{i + 1}</span>{STEP_LABELS[k]}{locked(k) && <span className="lock">🔒</span>}</button></React.Fragment>
               ))}
             </nav>
           )}
           <div className="topnav">
             <a className={'btn sm' + (route.view === 'home' ? ' on' : '')} id="homeLink" href="#/">Lessons</a>
+            {lesson && <Feedback lesson={lesson} slideNumber={curSlide ? slideIndex + 1 : null} slideId={curSlide ? curSlide.id : null} step={step} />}
             <button type="button" className={'btn sm' + (tips.on ? ' on' : '')} id="tipsToggle" aria-pressed={tips.on} onClick={() => tips.setOn(!tips.on)} title="Pro tips pop up now and then. Click to turn them off or on.">💡 Tips: {tips.on ? 'on' : 'off'}</button>
             <a className={'btn sm' + (route.view === 'glossary' ? ' on' : '')} id="glossaryLink" href="#/glossary">📖 Glossary</a>
           </div>
         </header>
         <div className="disclaimer" id="disclaimer" role="note"><b>Training only.</b> Not a design tool, not engineering advice, and not a certification or proof of competency. Values are simplified examples; code references are section numbers only. Always follow the code edition your jurisdiction adopted, manufacturer data, and a qualified person.</div>
         <main>
-          {route.view === 'home' && <Home passed={passed} />}
+          {route.view === 'home' && <Home passed={passed} built={built} />}
+          {route.view === 'demo-build' && <DemoBuild name={route.name} />}
           {route.view === 'glossary' && <GlossaryPage focusId={route.id} />}
           {route.view === 'lesson' && !lesson && <div className="view"><h2>Lesson not found</h2><p><a href="#/">Back to the lesson picker</a></p></div>}
-          {lesson && step === 'learn' && <SlideDeck lesson={lesson} index={slideIndex} onIndex={(k) => go(`/lesson/${lesson.id}/learn/${k + 1}`)} onFinish={() => go(`/lesson/${lesson.id}/quiz`)} onTip={onTip} />}
+          {lesson && lock && <div className="view locknote" id="lockNote" role="note">🔒 <b>Soft lock.</b> Lesson {lock.needs} comes first ({[lock.quiz && 'its Quiz', lock.build && 'its Build'].filter(Boolean).join(' and ')} not done yet). You can read on anyway: nothing is blocked. <a href={href.lesson(LESSONS.find((l) => l.number === lock.needs))}>Go to Lesson {lock.needs}</a></div>}
+          {lesson && step === 'learn' && <SlideDeck lesson={lesson} index={slideIndex} onIndex={(k) => go(href.slide(lesson, lesson.slides[k].id))} onFinish={() => go(href.lesson(lesson, 'quiz'))} onTip={onTip} />}
           {lesson && step === 'quiz' && <QuizView key={lesson.id} lesson={lesson} passed={isPassed} api={quizApi} onPass={markPassed}
-            nextLabel={lesson.build ? 'Go to Build ›' : 'Back to lessons ›'} onNext={() => (lesson.build ? go(`/lesson/${lesson.id}/build`) : go('/'))} />}
-          {lesson && lesson.build && step === 'build' && (
-            <section id="buildView" className="view build">
-              <div className="brief"><b>Job:</b> wire a 5 HP, 480 V across-the-line starter: disconnect, branch fuses, contactor with 120 VAC coil, overload, control transformer with primary and secondary fuses, E-stop, Stop and Start with seal-in, and grounding. Supply, motor and the backplate bond stud are already mounted. Stuck on a word? Tap <a href="#/glossary" target="_blank" rel="noreferrer">Glossary</a>. <button className="linkbtn" onClick={() => gotoStep('review')} id="toReview">Go to Review ›</button></div>
-              <Builder nodes={nodes} setNodes={setNodes} onNodesChange={onNodesChange} edges={edges} setEdges={setEdges} onEdgesChange={onEdgesChange} tips={tips} apiRef={buildApi} />
+            nextLabel={lesson.build ? 'Go to Build ›' : 'Back to lessons ›'} onNext={() => (lesson.build ? go(href.lesson(lesson, 'build')) : go('/'))} />}
+          {lesson && miniBuild && step === 'build' && (
+            <section id="buildView" className="view build mini">
+              <div className="viewhead"><div><h2>Step 3 · Build</h2><p className="muted">A short hands-on task, graded by rules. {built[lesson.id] ? '✓ Done. You can redo it any time.' : ''}</p></div></div>
+              <MiniBuild key={lesson.id} build={lesson.build} done={!!built[lesson.id]} onDone={markBuilt} />
+              {built[lesson.id] && <p className="center"><a className="btn primary" id="backToLessons" href="#/">Back to lessons ›</a></p>}
             </section>
           )}
-          {lesson && lesson.build && step === 'review' && <ReviewView nodes={nodes} edges={edges} onBack={() => gotoStep('build')} />}
+          {lesson && canvasBuild && step === 'build' && (
+            <section id="buildView" className="view build">
+              <div className="brief"><b>Job:</b> wire a 5 HP, 480 V across-the-line starter: disconnect, branch fuses, contactor with 120 VAC coil, overload, control transformer with primary and secondary fuses, E-stop, Stop and Start with seal-in, and grounding. Supply, motor and the backplate bond stud are already mounted. Stuck on a word? Tap <a href="#/glossary" target="_blank" rel="noreferrer">Glossary</a>. <button className="linkbtn" onClick={() => gotoStep('review')} id="toReview">Go to Review ›</button></div>
+              <Builder nodes={nodes} setNodes={setNodes} onNodesChange={onNodesChange} edges={edges} setEdges={setEdges} onEdgesChange={onEdgesChange} tips={tips} apiRef={buildApi} onClean={markBuilt} />
+            </section>
+          )}
+          {lesson && canvasBuild && step === 'review' && <ReviewView nodes={nodes} edges={edges} onBack={() => gotoStep('build')} />}
         </main>
         {tips.on && tips.toast && <div className="toast" id="toast" data-tip={tips.toast.id} onClick={tips.dismiss}><b>Pro tip</b> <span className="why">{tips.toast.reason}</span><div>{TIPS[tips.toast.id].text}</div></div>}
         <footer className="foot">Training only · not a design tool or certification · UL 508A and NEC cited by section number only; no code text reproduced · generic example parts, no vendor data · <span className="muted">LLM tutor: off</span></footer>
