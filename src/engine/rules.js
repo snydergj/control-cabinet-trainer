@@ -35,7 +35,7 @@ export function runChecks(nodes, edges) {
   } else {
     // R05 disconnect
     const viaDisc = motorPins.filter((p) => reachesSupply(p, (a) => a.def.role === 'disconnect'));
-    if (viaDisc.length) add({ id: 'R05', sev: 'unsafe', title: 'Motor circuit bypasses the disconnect', msg: 'At least one motor lead can reach the supply without passing through the disconnect, so opening QS1 would not isolate the motor.', refs: ['NEC 430.102', 'NEC 430.109'], nodeIds: [motor.id, ...m.byRole('disconnect').map((n) => n.id)], mistake: 'no-disconnect' });
+    if (viaDisc.length) add({ id: 'R05', sev: 'unsafe', title: 'Motor circuit bypasses the disconnect', msg: 'At least one motor lead can reach the supply without passing through the disconnect, so opening Q1 would not isolate the motor.', refs: ['NEC 430.102', 'NEC 430.109'], nodeIds: [motor.id, ...m.byRole('disconnect').map((n) => n.id)], mistake: 'no-disconnect' });
     else pass('R05', 'All three motor leads are fed through the disconnect.');
     // R03 branch protection
     const viaFuse = motorPins.filter((p) => reachesSupply(p, (a) => a.def.role === 'branchfuse'));
@@ -202,7 +202,20 @@ export function runChecks(nodes, edges) {
   };
 }
 
-// Wire list for the printable view: net names (wire numbers) and each wire's endpoints
+// Wire list for the printable view. Wire numbers are NODE-BASED (style guide section 5): one number per electrical node,
+// the same at both ends of every wire that touches it. Line side is L1/L2/L3, ground is PE, the transformer secondary
+// terminals are X1 and X2. Control nodes are numbered 1, 2, 3 ... in rung order (the order power flows from X1 through
+// the fuse, E-stop, Stop, Start/seal-in, coil and overload contact); power nodes after the disconnect continue the
+// count in flow order from L1, L2, L3.
+function layersFrom(m, starts, allow) {
+  const adj = new Map();
+  for (const a of m.arcs) { if (a.a === a.b || !allow(a)) continue; if (!adj.has(a.a)) adj.set(a.a, []); if (!adj.has(a.b)) adj.set(a.b, []); adj.get(a.a).push(a.b); adj.get(a.b).push(a.a); }
+  const seen = new Set(starts.filter(Boolean)); const q = [...seen]; const order = [];
+  for (let i = 0; i < q.length; i++) for (const y of adj.get(q[i]) || []) if (!seen.has(y)) { seen.add(y); q.push(y); order.push(y); }
+  return order;
+}
+const CTRL_ROLES = new Set(['sfuse', 'estop', 'stop', 'start', 'contactor', 'overload']);
+const isCtrl = (a) => CTRL_ROLES.has(a.def.role) && ['fuse', 'contact', 'coil'].includes(a.el.kind);
 export function wiringList(nodes, edges) {
   const m = buildModel(nodes, edges, PARTS);
   const nameOf = new Map();
@@ -211,6 +224,10 @@ export function wiringList(nodes, edges) {
   if (supply) nameOf.set(m.n(supply.id, 'PE'), 'PE');
   m.byRole('xfmr').forEach((x) => { if (!nameOf.has(m.n(x.id, 'X1'))) nameOf.set(m.n(x.id, 'X1'), 'X1'); if (!nameOf.has(m.n(x.id, 'X2'))) nameOf.set(m.n(x.id, 'X2'), 'X2'); });
   let i = 1;
+  const give = (net) => { if (net && !nameOf.has(net)) nameOf.set(net, String(i++)); };
+  const xf = m.byRole('xfmr')[0];
+  if (xf) layersFrom(m, [m.n(xf.id, 'X1')], isCtrl).forEach(give);
+  if (supply) layersFrom(m, ['L1', 'L2', 'L3'].map((p) => m.n(supply.id, p)), (a) => ['pole', 'fuse', 'heater', 'conductor'].includes(a.el.kind) && !isCtrl(a)).forEach(give);
   const label = (p) => { const [nid, t] = p.split(':'); const n = m.parts.find((x) => x.id === nid); return (n ? n.data.tag : nid) + ':' + t; };
   const rows = m.wires.map((w) => {
     const net = m.netOf.get(w.a);

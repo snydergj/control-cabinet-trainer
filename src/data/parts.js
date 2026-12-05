@@ -35,7 +35,7 @@ export const PARTS = {
     elements: [],
   },
   disc30: {
-    id: 'disc30', role: 'disconnect', tagBase: 'QS', graphic: 'disconnect',
+    id: 'disc30', role: 'disconnect', tagBase: 'Q', graphic: 'disconnect',
     name: 'Fusible disconnect 3P, 30 A, 600 V', short: 'Disconnect 30 A',
     desc: 'Lockout point. Line side on top, load side on the bottom.',
     w: 160, h: 118,
@@ -46,7 +46,7 @@ export const PARTS = {
     bom: { qty: 1, rating: '30 A / 600 V, 3P', price: null },
   },
   fuse15: {
-    id: 'fuse15', role: 'branchfuse', tagBase: 'FU', tagCount: 3, graphic: 'fuse3',
+    id: 'fuse15', role: 'branchfuse', tagBase: 'F', tagCount: 3, graphic: 'fuse3',
     name: 'Branch fuses 15 A time-delay (3 + block)', short: 'Branch fuses 15 A TD',
     desc: 'Short-circuit and ground-fault protection for the motor branch.',
     w: 150, h: 110,
@@ -57,7 +57,7 @@ export const PARTS = {
     bom: { qty: 3, rating: '15 A / 600 V, time-delay, with 3P block' },
   },
   fuse30: {
-    id: 'fuse30', role: 'branchfuse', tagBase: 'FU', tagCount: 3, graphic: 'fuse3',
+    id: 'fuse30', role: 'branchfuse', tagBase: 'F', tagCount: 3, graphic: 'fuse3',
     name: 'Branch fuses 30 A time-delay (3 + block)', short: 'Branch fuses 30 A TD',
     desc: 'Same block, bigger fuses. Is 30 A allowed for this motor?',
     w: 150, h: 110,
@@ -92,7 +92,7 @@ export const PARTS = {
     bom: { qty: 1, rating: '12 A AC-3, 24 VDC coil' },
   },
   ol55: {
-    id: 'ol55', role: 'overload', tagBase: 'F', tagStart: 2, graphic: 'overload',
+    id: 'ol55', role: 'overload', tagBase: 'OL', tagStart: 1, graphic: 'overload',
     name: 'Overload relay Class 10, 5.5-8.0 A', short: 'Overload 5.5-8.0 A',
     desc: 'Heaters in series with each phase; NC 95/96 opens on trip.',
     w: 178, h: 120,
@@ -104,7 +104,7 @@ export const PARTS = {
     bom: { qty: 1, rating: 'Class 10, adjustable 5.5-8.0 A' },
   },
   ol16: {
-    id: 'ol16', role: 'overload', tagBase: 'F', tagStart: 2, graphic: 'overload',
+    id: 'ol16', role: 'overload', tagBase: 'OL', tagStart: 1, graphic: 'overload',
     name: 'Overload relay Class 10, 1.6-2.5 A', short: 'Overload 1.6-2.5 A',
     desc: 'Same frame, smaller heater range.',
     w: 178, h: 120,
@@ -127,7 +127,7 @@ export const PARTS = {
     bom: { qty: 1, rating: '100 VA, 240x480 primary, 120 V secondary' },
   },
   pfuse: {
-    id: 'pfuse', role: 'pfuse', tagBase: 'FU', tagStart: 4, tagCount: 2, graphic: 'fuse2',
+    id: 'pfuse', role: 'pfuse', tagBase: 'F', tagStart: 4, tagCount: 2, graphic: 'fuse2',
     name: 'Transformer primary fuses 0.5 A (2 + block)', short: 'Primary fuses 0.5 A',
     desc: 'Protects the control transformer primary (both ungrounded 480 V legs).',
     w: 112, h: 100,
@@ -137,7 +137,7 @@ export const PARTS = {
     bom: { qty: 2, rating: '0.5 A / 600 V, with 2P block' },
   },
   sfuse: {
-    id: 'sfuse', role: 'sfuse', tagBase: 'FU', tagStart: 6, graphic: 'fuse1',
+    id: 'sfuse', role: 'sfuse', tagBase: 'F', tagStart: 6, graphic: 'fuse1',
     name: 'Transformer secondary fuse 1.25 A', short: 'Secondary fuse 1.25 A',
     desc: 'Goes in the X1 (ungrounded) leg of the 120 V control circuit.',
     w: 76, h: 100,
@@ -147,7 +147,7 @@ export const PARTS = {
     bom: { qty: 1, rating: '1.25 A, with 1P block' },
   },
   estop: {
-    id: 'estop', role: 'estop', tagBase: 'SB', tagStart: 1, graphic: 'estop',
+    id: 'estop', role: 'estop', tagBase: 'S', tagStart: 1, graphic: 'estop',
     name: 'E-stop, mushroom, twist-release, 1 NC', short: 'E-stop (NC)',
     desc: 'NC contact 11/12. Opens when pressed and stays open until released.',
     w: 96, h: 104,
@@ -156,7 +156,7 @@ export const PARTS = {
     bom: { qty: 1, rating: '22 mm, 1 NC' },
   },
   stop: {
-    id: 'stop', role: 'stop', tagBase: 'SB', tagStart: 2, graphic: 'stop',
+    id: 'stop', role: 'stop', tagBase: 'S', tagStart: 2, graphic: 'stop',
     name: 'Stop pushbutton, red, 1 NC', short: 'Stop (NC)',
     desc: 'NC contact 11/12. Opens while pressed.',
     w: 96, h: 104,
@@ -165,7 +165,7 @@ export const PARTS = {
     bom: { qty: 1, rating: '22 mm, 1 NC' },
   },
   start: {
-    id: 'start', role: 'start', tagBase: 'SB', tagStart: 3, graphic: 'start',
+    id: 'start', role: 'start', tagBase: 'S', tagStart: 3, graphic: 'start',
     name: 'Start pushbutton, green, 1 NO', short: 'Start (NO)',
     desc: 'NO contact 13/14. Closes while pressed.',
     w: 96, h: 104,
@@ -192,7 +192,7 @@ export const PALETTE = [
   { group: 'Grounding', items: ['pebar'] },
 ];
 
-export const WIRE_COLORS = { power: '#151515', control: '#d4202f', pe: '#1f9d3a', mixed: '#e07b00' };
+export const WIRE_COLORS = { power: '#151515', control: '#8b5cf6', pe: '#1f9d3a', mixed: '#e07b00' };
 export const SCENARIO = {
   id: 'm1',
   title: 'Module 1: Across-the-line starter, 5 HP, 480 V, 3-phase',
