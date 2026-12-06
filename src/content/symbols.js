@@ -60,6 +60,12 @@ export const SYMBOLS = {
   LAMP: { shape: 'lamp', name: 'Pilot light', short: 'Pilot light', designation: 'H', kind: 'control', term: 'lamp', shared: 'ladder',
     meaning: 'A small lamp that shows a status, such as running. The cross inside the circle marks it as a lamp.',
     look: 'A circle with a cross inside.' },
+  RESISTOR: { shape: 'resistor', name: 'Resistor', short: 'Resistor', designation: 'R', kind: 'power', term: 'resistor',
+    meaning: 'A part that holds back the current on purpose. Its value is given in ohms.',
+    look: 'A narrow rectangle in the line. Some drawings use a zig-zag line instead.' },
+  DC_SOURCE: { shape: 'battery', name: 'DC source (battery)', short: 'DC source', designation: 'G', kind: 'power', term: 'battery',
+    meaning: 'A source of direct-current voltage. The long plate is the plus side and the short plate is the minus side.',
+    look: 'Two parallel plates, one long and one short, with a wire to each.' },
 };
 
 export const SYMBOL_IDS = Object.keys(SYMBOLS);

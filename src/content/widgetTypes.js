@@ -7,6 +7,7 @@
 //   challenge  { text, doneText, need: [event, ...] }  turns green when every event in `need` has happened
 import { SYMBOLS, SYMBOL_IDS } from './symbols.js';
 import { validateRungs, tagsOf } from '../engine/rungs.js';
+import { METER_EVENTS, DIAL_IDS } from '../engine/meter.js';
 
 export const POWER_PARTS = ['supply', 'disconnect', 'fuses', 'contactor', 'overload', 'motor'];
 export const STARTER_CONTROLS = ['disc', 'loto', 'blow', 'coil', 'coiltoggle', 'jam', 'reset', 'swap'];
@@ -51,6 +52,21 @@ export const WIDGET_TYPES = {
       (w.devices || []).forEach((d) => { if (!devices.has(d.tag)) e.push(`device "${d.tag}" is not used by any rung`); if (!['pb', 'latch', 'switch'].includes(d.kind || 'pb')) e.push(`device "${d.tag}" kind`); if (!['NO', 'NC'].includes(d.wiring)) e.push(`device "${d.tag}" wiring must be NO or NC`); });
       devices.forEach((t) => { if (!(w.devices || []).some((d) => d.tag === t)) e.push(`rung device "${t}" has no button in devices[]`); });
       const coils = new Set(w.rungs.map((r) => r.coil)); (w.outputs || []).forEach((o) => { if (!coils.has(o.coil)) e.push(`output "${o.coil}" is not a coil`); }); return e; } },
+  // ---- lesson 2: Ohm's law and the multimeter ----
+  triangle: { doc: "Ohm's law triangle: tap V, I or R to cover it and see the formula. Config: sets [{v,i,r}] with v = i x r.", events: () => ['cover:v', 'cover:i', 'cover:r', 'new'],
+    validate: (w) => { const e = []; if (!Array.isArray(w.sets) || !w.sets.length) return ['triangle needs sets[]']; w.sets.forEach((s, k) => { if (!(s.v > 0 && s.i > 0 && s.r > 0) || Math.abs(s.i * s.r - s.v) > 1e-9) e.push(`triangle set ${k} must satisfy v = i x r`); }); return e; } },
+  dcloop: { doc: 'A DC loop. Config: parts (subset of source, resistor, lamp, switch, in that order), voltages [V], ohms [R], rating (W, optional), showPower, lampOhms, lampFull.', events: () => ['volts', 'ohms', 'open', 'close', 'hot', 'bright'],
+    validate: (w) => { const e = []; const order = ['source', 'resistor', 'lamp', 'switch']; const parts = w.parts || []; if (!parts.includes('source')) e.push('dcloop needs parts[] with "source"'); parts.forEach((p) => { if (!order.includes(p)) e.push(`dcloop part "${p}" unknown`); });
+      if (parts.map((p) => order.indexOf(p)).some((v, k, a) => k && v <= a[k - 1])) e.push('dcloop parts must be in order: source, resistor, lamp, switch');
+      if (w.rating != null && !parts.includes('resistor')) e.push('dcloop rating needs a resistor'); return e; } },
+  meter: { doc: 'A multimeter model. Config: tests [{id,label,vdc,vac,ohm,cont,live}], dials (subset of the dial ids). See src/engine/meter.js.', events: (w) => METER_EVENTS(w.tests || []),
+    validate: (w) => { const e = []; if (!Array.isArray(w.tests) || !w.tests.length) return ['meter needs tests[]']; const ids = new Set(); w.tests.forEach((t) => { if (!t.id || !t.label) e.push('meter test needs id and label'); if (ids.has(t.id)) e.push(`meter test id "${t.id}" repeated`); ids.add(t.id); }); (w.dials || []).forEach((d) => { if (!DIAL_IDS.includes(d)) e.push(`meter dial "${d}" unknown`); }); return e; } },
+  rangepick: { doc: 'Pick a manual range or Auto. Config: signals [{label,value}], ranges [{max,dec}] (small to large).', events: () => ['ol', 'coarse', 'fit', 'auto'],
+    validate: (w) => { const e = []; if (!Array.isArray(w.signals) || !w.signals.length) e.push('rangepick needs signals[]'); if (!Array.isArray(w.ranges) || w.ranges.length < 2) e.push('rangepick needs ranges[] (2+)'); else if (w.ranges.some((r, k, a) => k && r.max <= a[k - 1].max)) e.push('rangepick ranges must grow'); return e; } },
+  spot: { doc: 'Tap every item you would reject. Config: items [{id,text,bad,why}].', events: () => ['found-all', 'wrong'],
+    validate: (w) => { const e = []; if (!Array.isArray(w.items) || w.items.length < 3) return ['spot needs items[] (3+)']; if (!w.items.some((x) => x.bad)) e.push('spot needs at least one bad item'); w.items.forEach((x) => { if (!x.id || !x.text || !x.why) e.push('spot item needs id, text and why'); }); return e; } },
+  sequence: { doc: 'Tap the steps in the right order. Config: steps [{text, hint}] listed in the correct order, doneNote.', events: () => ['ordered', 'wrong'],
+    validate: (w) => (Array.isArray(w.steps) && w.steps.length >= 3 && w.steps.every((x) => x.text) ? [] : ['sequence needs steps[] (3+) each with text']) },
   checklist: { doc: 'Tick-off list. Config: items[].', events: () => ['all'], validate: (w) => (Array.isArray(w.items) && w.items.length >= 2 ? [] : ['checklist needs items[] (2+)']) },
 };
 
