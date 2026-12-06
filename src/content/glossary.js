@@ -100,6 +100,19 @@ const BASE = [
   E('pb-no', 'pushbutton (NO) symbol', null, 'A normally open contact with a short push stem. Pressing the stem closes the contact; letting go springs it open again.', 'The Start button is drawn this way.', ['pb', 'no', 'no-contact']),
   E('pb-nc', 'pushbutton (NC) symbol', null, 'A normally closed contact with a short push stem. Pressing the stem opens the contact; letting go springs it closed again.', 'The Stop button is drawn this way.', ['pb', 'nc', 'nc-contact']),
   E('wire-break', 'wire break', null, 'A loose or cut wire. The circuit opens, so nothing flows through it any more.', 'In a stop circuit a wire break must make the machine stop, which is why stop devices are wired normally closed.', ['nc', 'fail-safe']),
+  // ---- lesson 2: Ohm's law and the multimeter ----
+  E('ohm', 'ohm', '\u03A9', 'The unit for resistance. A part with a higher number of ohms holds back more current.', 'Resistors, lamps and wires are all described by their resistance in ohms.', ['resistance', 'ohms-law', 'resistor']),
+  E('ohms-law', "Ohm's law", null, 'The rule that voltage equals current times resistance (V = I \u00D7 R). If you know two of the three, you can work out the third.', 'Predict how much current a part will draw, or check that a meter reading makes sense.', ['voltage', 'current', 'resistance', 'ohm']),
+  E('watt', 'watt', 'W', 'The unit of power: how fast energy is used or turned into heat. Power in watts is voltage times current (P = V \u00D7 I).', 'Parts such as resistors and lamps have a watt rating. Go past it and they overheat.', ['voltage', 'current', 'ohms-law']),
+  E('resistor', 'resistor', null, 'A small part that holds back the current on purpose. Its value is given in ohms.', 'Limits current to protect small parts, and sets voltage levels in electronics.', ['resistance', 'ohm', 'watt']),
+  E('battery', 'battery', null, 'A source of direct-current voltage made of one or more cells. It has a plus side and a minus side.', 'The simplest source to picture when you learn voltage and current. Power supplies do the same job from the wall.', ['source', 'dc', 'voltage']),
+  E('multimeter', 'multimeter', null, 'A hand-held tool that measures voltage, resistance, continuity and more, using one dial and two test leads.', 'Checks whether power is present, whether a path is complete, and how big a resistance is.', ['probe', 'test-lead', 'continuity', 'meter-range']),
+  E('probe', 'probe', null, 'The pointed metal tip, with an insulated grip, at the end of a test lead. You touch it to the point you want to measure.', 'Carries the measurement from the circuit to the meter while keeping your fingers away from live metal.', ['test-lead', 'multimeter']),
+  E('test-lead', 'test lead', null, 'One of the two insulated wires that plug into a multimeter. Each ends in a probe.', 'Connects the meter to the circuit. Damaged leads make the meter unsafe to use.', ['probe', 'multimeter', 'cat-rating']),
+  E('continuity', 'continuity', null, 'A complete path for current. On the continuity setting a meter sends a tiny current of its own and beeps when it finds a path.', 'Checks fuses, switches, cables and connections that are switched off.', ['multimeter', 'fuse', 'circuit']),
+  E('meter-range', 'meter range', null, 'The biggest value a meter can show on its current setting. Many meters choose it for you (auto range).', 'A good range gives a clear reading. A range that is too small shows over limit; one that is too big hides detail.', ['multimeter', 'voltage']),
+  E('cat-rating', 'CAT rating', null, 'CAT stands for category. It is a rating printed on a meter or test lead that says how big a power surge it can take safely.', 'Choose a meter and leads rated for the place you are working. A higher category number means more surge protection.', ['multimeter', 'test-lead']),
+  E('live-dead-live', 'live-dead-live test', null, 'A three-step habit: prove the meter on a known live source, test the circuit you think is dead, then prove the meter again.', 'Shows that a zero reading means no voltage, not a dead meter or a failed lead.', ['multimeter', 'lockout-tagout', 'voltage']),
 ];
 
 // Merge in the wording shared with the Ladder Logic course. Entries whose id exists there get:
@@ -114,7 +127,7 @@ export const cabinetUrl = (id) => CABINET_BASE + '#glossary/' + id;
 export const SYMBOL_FOR = {
   'no-contact': 'CONTACT_NO', 'nc-contact': 'CONTACT_NC', coil: 'COIL', 'pb-no': 'PB_NO', 'pb-nc': 'PB_NC', fuse: 'FUSE', ol: 'OVERLOAD', motor: 'MOTOR',
   disconnect: 'DISCONNECT', contactor: 'CONTACTOR_POLES', 'control-transformer': 'TRANSFORMER', ground: 'GROUND', 'e-stop': 'ESTOP', lamp: 'LAMP',
-  no: 'PB_NO', nc: 'PB_NC', pb: 'PB_NO', contact: 'CONTACT_NO', 'auxiliary-contact': 'CONTACT_NO', pole: 'CONTACT_NO',
+  no: 'PB_NO', nc: 'PB_NC', resistor: 'RESISTOR', battery: 'DC_SOURCE', pb: 'PB_NO', contact: 'CONTACT_NO', 'auxiliary-contact': 'CONTACT_NO', pole: 'CONTACT_NO',
 };
 export const GLOSSARY = BASE.map((g) => {
   const s = LADDER_SHARED[g.id];

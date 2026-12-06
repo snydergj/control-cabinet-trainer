@@ -12,7 +12,7 @@ Lesson 1 shipped on 2026-12-03. The series was then paused, so lesson 2 is due o
 | # | Date | Day | Title | Build | Status |
 |---|------|-----|-------|-------|--------|
 | 1 | 2026-12-03 | Thu | The motor starter, one part at a time | Canvas | Done |
-| 2 | 2026-12-06 | Sun | Ohm's law and using a multimeter | Mini-Build | Todo |
+| 2 | 2026-12-06 | Sun | Ohm's law and using a multimeter | Mini-Build | Done |
 | 3 | 2026-12-07 | Mon | Wire, AWG and wire color | Mini-Build | Todo |
 | 4 | 2026-12-08 | Tue | Terminal blocks and wire numbering | Mini-Build | Todo |
 | 5 | 2026-12-09 | Wed | Grounding and bonding | Mini-Build | Todo |
@@ -69,13 +69,13 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Date:** 2026-12-06
 **Build:** mini-Build `assign`: set up the meter and probes for a live-dead-live test.
 **Calculator:** ohms
-**Status:** Todo
+**Status:** Done
 **Learning goals:**
 - Relationship between voltage, current and resistance (V = I x R) with simple numbers.
 - Power in watts (P = V x I).
 - Measure DC volts, AC volts and continuity safely with a multimeter; do a live-dead-live test.
 **Components:** resistor, battery/DC source, lamp, multimeter, test leads and probes.
-**New glossary terms:** ohm, Ohm's law, watt (W), multimeter, continuity, probe, test lead, CAT rating, live-dead-live test, meter range.
+**New glossary terms:** 12 terms (2 with a drawing symbol): ohm, Ohm's law, watt (W), resistor, battery, multimeter, probe, test lead, continuity, meter range, CAT rating, live-dead-live test.
 **Slide outline:** (1) quantities recap; (2) Ohm's law triangle; (3) watts; (4) the multimeter and its jacks; (5) measuring volts; (6) measuring continuity; (7) safe testing, live-dead-live; (8) recap.
 **Standards pointers:** none needed. Mention meter category (CAT) ratings by name only.
 **Quiz focus:** simple Ohm's law arithmetic (whole numbers), which meter setting to use, why test a meter on a known live source first.

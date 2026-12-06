@@ -1,0 +1,16 @@
+/* ---- lesson 2 widgets: Ohm's law triangle, DC loop, multimeter, range, spot, sequence ---- */
+.otri-tri{fill:#0e1626;stroke:#33486f;stroke-width:3}.otri-bar{stroke:#33486f;stroke-width:2}
+.otri-cell{cursor:pointer}.otri-cell circle{fill:#16223a;stroke:#38bdf8;stroke-width:2}.otri-cell:hover circle,.otri-cell:focus circle{stroke:#8fd3ff}.otri-cell.covered circle{fill:#0b1220;stroke-dasharray:4 3}
+.otri-l{font:800 20px var(--mono, ui-monospace, monospace);fill:#e6edf7}.otri-v{font:600 11px var(--mono, ui-monospace, monospace);fill:#9fb3d6}
+.dcl-res{fill:#16223a;stroke:#cdd8ea;stroke-width:2}.dcl-res.hot{stroke:#ff4d5e;fill:#3a1218}.dcl-sw{stroke:#cdd8ea;stroke-width:3;stroke-linecap:round;fill:none}
+.dcl-warn{margin-top:6px;padding:6px 8px;border:1px solid #ff4d5e;border-radius:8px;background:#2a0f14;color:#ffd0d5;font-size:13px}
+.m2-body{background:#0b1220;border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px}.m2-body.warn{border-color:#ff4d5e}
+.m2-display,.rng .m2-display{display:flex;align-items:baseline;gap:8px;background:#0a1a14;border:1px solid #1f3d30;border-radius:10px;padding:8px 12px;min-height:46px;font-family:var(--mono, ui-monospace, monospace)}
+.m2-text{font-size:28px;font-weight:800;color:var(--green)}.m2-unit{font-size:12.5px;color:#9fb3d6}.m2-beep{margin-left:auto}
+.m2-body.warn .m2-text,.m2-display.ol .m2-text{color:#ff4d5e}
+.m2-dial,.m2-jacks,.m2-tests{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.m2-note.stop{color:#ffd0d5}
+.spot-list,.seq-list{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.spot-item,.seq-step{text-align:left;width:100%;touch-action:manipulation}
+.spot-item.hit{background:#0f3a24;border-color:#25c26a}.spot-item.miss{background:#3a2a08;border-color:var(--amber)}
+.seq-step{display:flex;gap:8px;align-items:flex-start}.seq-step.done{background:#0f3a24;border-color:#25c26a}.seq-step.miss{border-color:#ff4d5e}
+.seq-n{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#0b1220;border:1px solid #33486f;font:700 12px var(--mono, ui-monospace, monospace)}

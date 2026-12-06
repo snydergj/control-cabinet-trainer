@@ -1,0 +1,26 @@
+// Tests for src/engine/meter.js (lesson 2 helpers).
+import { reading, amps, volts, ohms, watts, rangeDisplay, autoRange, shownOrder, DIAL_IDS } from '../src/engine/meter.js';
+let fails = 0, n = 0;
+const ok = (c, m) => { n++; if (!c) { fails++; console.log('FAIL ' + m); } else console.log('PASS ' + m); };
+const rail = { id: 'rail', vdc: 24.1 }, ac = { id: 'xfmr', vac: 121.3 }, fuseOk = { id: 'f', ohm: 0.2, cont: true }, fuseBad = { id: 'g', cont: false }, live = { id: 'l', vac: 120, live: true };
+ok(reading({ dial: 'vdc', jack: 'vohm', test: rail }).text === '24.1', 'DC volts reads the rail');
+ok(reading({ dial: 'vac', jack: 'vohm', test: rail }).text === '0.0' && reading({ dial: 'vac', jack: 'vohm', test: rail }).event === 'blind', 'AC setting on DC reads zero and is flagged');
+ok(reading({ dial: 'vdc', jack: 'vohm', test: ac }).event === 'blind', 'DC setting on AC is flagged as blind');
+ok(reading({ dial: 'vdc', jack: 'vohm', test: { id: 'r', vdc: -24.1 } }).event === 'negative', 'reversed probes read negative');
+ok(reading({ dial: 'vdc', jack: 'amps', test: rail }).warn === 'jack', 'volts with the lead in the A jack warns');
+ok(reading({ dial: 'amps', jack: 'vohm', test: rail }).warn === 'amps', 'amps setting across a source warns');
+ok(reading({ dial: 'cont', jack: 'vohm', test: fuseOk }).beep === true, 'good fuse beeps');
+ok(reading({ dial: 'cont', jack: 'vohm', test: fuseBad }).text === 'OL' && !reading({ dial: 'cont', jack: 'vohm', test: fuseBad }).beep, 'blown fuse reads OL, no beep');
+ok(reading({ dial: 'cont', jack: 'vohm', test: live }).warn === 'live' && reading({ dial: 'ohm', jack: 'vohm', test: live }).warn === 'live', 'resistance and continuity on a live circuit warn');
+ok(reading({ dial: 'off', jack: 'vohm', test: rail }).text === '', 'off shows nothing');
+ok(reading({ dial: 'vdc', jack: 'vohm', test: null }).text === '- - -', 'no test point yet');
+ok(DIAL_IDS.length === 6, 'six dial positions');
+ok(amps(12, 6) === 2 && volts(2, 6) === 12 && ohms(12, 2) === 6 && watts(24, 2) === 48, "Ohm's law and power examples");
+ok(Number.isNaN(amps(12, 0)) && Number.isNaN(ohms(12, 0)), 'divide by zero gives NaN');
+const R = [{ max: 2, dec: 3 }, { max: 20, dec: 2 }, { max: 200, dec: 1 }, { max: 600, dec: 0 }];
+ok(rangeDisplay(120.3, R[1]).ol && !rangeDisplay(120.3, R[2]).ol && rangeDisplay(120.3, R[3]).text === '120', 'range display OL and fine');
+ok(rangeDisplay(1.52, R[3]).coarse && !rangeDisplay(1.52, R[0]).coarse, 'too big a range gives a coarse reading');
+ok(autoRange(1.52, R).max === 2 && autoRange(120.3, R).max === 200, 'auto range picks the smallest that fits');
+const o = shownOrder(4); ok(o.slice().sort().join() === '0,1,2,3' && o.join() !== '0,1,2,3', 'shown order is a shuffle');
+console.log(`\n${n} checks, ${fails} failed`);
+process.exit(fails ? 1 : 0);
