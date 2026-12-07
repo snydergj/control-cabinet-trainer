@@ -2,6 +2,7 @@ import React from 'react';
 import { WidgetFrame } from './common.jsx';
 import Starter from './Starter.jsx';
 import { OhmTriangle, DcLoop, MeterWidget, RangePick, SpotLab, SequenceLab } from './MeterLab.jsx';
+import { GaugeLab, WireHeat, VoltRun, BendLab, StripLab, MatchLab } from './WireLab.jsx';
 import { Flow, AcDc, Phases, Probes, Faults, SymbolPicker, SymbolGuide, Explorer, GroundLab, XfmrLab, ShortFuse, Checklist, StopCompare, RungLabWidget } from './Concepts.jsx';
 
 // widget type -> component. The list of valid types lives in src/content/widgetTypes.js (kept in sync by a test).
@@ -10,6 +11,7 @@ export const WIDGETS = {
   powerpath: Starter, starter: Starter, ground: GroundLab, transformer: XfmrLab, shortfuse: ShortFuse, checklist: Checklist,
   stopcmp: StopCompare, rungs: RungLabWidget,
   triangle: OhmTriangle, dcloop: DcLoop, meter: MeterWidget, rangepick: RangePick, spot: SpotLab, sequence: SequenceLab,
+  gauge: GaugeLab, wireheat: WireHeat, vrun: VoltRun, bend: BendLab, strip: StripLab, match: MatchLab,
 };
 
 export default function Widget({ w }) {

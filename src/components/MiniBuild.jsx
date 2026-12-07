@@ -2,6 +2,7 @@
 // "Check build" shows a tick or a cross per check with a hint; after two misses the solution is offered.
 import React, { useMemo, useState } from 'react';
 import Rich from './Rich.jsx';
+import Calculator from './Calculator.jsx';
 import { RungDrawing, RungDevices, OutputIcon, useRungs } from './widgets/common.jsx';
 import { grade, emptyAnswers, relayRungs, MISSES_BEFORE_SOLUTION } from '../engine/minibuild.js';
 
@@ -36,6 +37,7 @@ export default function MiniBuild({ build, done, onDone, fixedKey }) {
   return (
     <section className="minibuild" id="miniBuild" data-build={fixedKey || ''} data-done={done || (result && result.allOk) ? '1' : '0'} data-misses={misses}>
       <div className="brief"><b>Build:</b> <b>{build.title}</b><p><Rich text={build.brief} /></p></div>
+      {build.calc && <div className="mb-calc"><Calculator id={build.calc} compact /></div>}
       <div className="mb-task">
         {t.type === 'assign' && t.slots.map((s) => (
           <label key={s.id} className="mb-slot" htmlFor={'mb-' + s.id}>

@@ -7,6 +7,7 @@
 //     checks: [...]   each is graded with a tick or a cross and a hint
 //     solution: { slotId: value }                     shown after two failed attempts
 //     success: 'one line shown when every check passes'
+//     calc: 'vdrop'   optional: a shared calculator (src/content/calcs.js) shown beside the task when the Build needs maths
 //   }
 //   assign slot  { id, label, type?: 'select' (default) | 'number', options?: [{ value, text }], unit? }
 //   assign check { id, label, slot, equals | oneOf: [..] | range: [min, max], hint }
@@ -15,6 +16,7 @@
 //   relay scenarios { start: { steps: [{ press: ['START_PB'], expect: { K1: true } }, { press: [], expect: { K1: true } }] } }
 //   relay check   { id, label, scenario, hint }
 import { solve, validateRungs, parseToken } from './rungs.js';
+import { CALCS } from '../content/calcs.js';
 
 export const BUILD_TYPES = ['assign', 'relay'];
 
@@ -26,6 +28,7 @@ export function validateBuild(b) {
   if (!b.title) e.push('build needs a title');
   if (!b.brief) e.push('build needs a brief');
   if (!b.success) e.push('build needs a success line');
+  if (b.calc != null && !CALCS[b.calc]) e.push(`build calculator "${b.calc}" is not one of the shared calculators`);
   if (!b.task || !BUILD_TYPES.includes(b.task.type)) return [...e, `task.type must be one of ${BUILD_TYPES.join(', ')}`];
   if (!Array.isArray(b.checks) || b.checks.length < 2) e.push('build needs 2+ checks');
   const ids = new Set();
