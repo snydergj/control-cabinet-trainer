@@ -67,6 +67,18 @@ export const WIDGET_TYPES = {
     validate: (w) => { const e = []; if (!Array.isArray(w.items) || w.items.length < 3) return ['spot needs items[] (3+)']; if (!w.items.some((x) => x.bad)) e.push('spot needs at least one bad item'); w.items.forEach((x) => { if (!x.id || !x.text || !x.why) e.push('spot item needs id, text and why'); }); return e; } },
   sequence: { doc: 'Tap the steps in the right order. Config: steps [{text, hint}] listed in the correct order, doneNote.', events: () => ['ordered', 'wrong'],
     validate: (w) => (Array.isArray(w.steps) && w.steps.length >= 3 && w.steps.every((x) => x.text) ? [] : ['sequence needs steps[] (3+) each with text']) },
+  // ---- lesson 3: wire, AWG and wire colour (src/components/widgets/WireLab.jsx, maths in src/engine/wire.js) ----
+  gauge: { doc: 'AWG sizes drawn to scale from the gauge formula. Config: sizes [AWG numbers], start.', events: (w) => ['thinnest', 'thickest', ...(w.sizes || []).map((n) => 'size:' + n)],
+    validate: (w) => (Array.isArray(w.sizes) && w.sizes.length >= 3 && w.sizes.every((n) => Number.isInteger(n) && n >= 4 && n <= 30) ? [] : ['gauge needs sizes[] (3+ AWG numbers from 4 to 30)']) },
+  wireheat: { doc: 'Current vs wire size, training heat model (not an ampacity table). Config: sizes [AWG], amps [A], start {awg, amps}.', events: () => ['hot', 'fixed', 'cool'],
+    validate: (w) => { const e = []; if (!Array.isArray(w.sizes) || w.sizes.length < 2 || !w.sizes.every((n) => Number.isInteger(n) && n >= 4 && n <= 30)) e.push('wireheat needs sizes[] (2+ AWG numbers)'); if (!Array.isArray(w.amps) || w.amps.length < 2 || !w.amps.every((a) => a > 0)) e.push('wireheat needs amps[] (2+ positive)'); return e; } },
+  vrun: { doc: 'Voltage drop on a two-wire run (uses the vdrop calculator maths). Config: volts, amps, lengths [ft], sizes [AWG], limit (%), start.', events: () => ['long', 'size', 'big-drop', 'fixed'],
+    validate: (w) => { const e = []; if (!(w.volts > 0) || !(w.amps > 0)) e.push('vrun needs volts and amps > 0'); if (!Array.isArray(w.lengths) || w.lengths.length < 2) e.push('vrun needs lengths[] (2+)'); if (!Array.isArray(w.sizes) || w.sizes.length < 2) e.push('vrun needs sizes[] (2+)'); return e; } },
+  bend: { doc: 'Bend solid and stranded wire until the solid one cracks. Config: solidLife (bends, default 6).', events: () => ['bend:solid', 'bend:stranded', 'cracked'], validate: (w) => (w.solidLife == null || (Number.isInteger(w.solidLife) && w.solidLife >= 3) ? [] : ['bend solidLife must be an integer of 3 or more']) },
+  strip: { doc: 'Pick a strip length for a ferrule. Config: target (mm), tol (mm), lengths [mm].', events: () => ['short', 'long', 'right'],
+    validate: (w) => (w.target > 0 && Array.isArray(w.lengths) && w.lengths.length >= 3 ? [] : ['strip needs target > 0 and lengths[] (3+)']) },
+  match: { doc: 'Match each item to one of the shared options. Config: options [{value,text,swatch?}], items [{id,text,answer (value or [values]),why}].', events: () => ['matched', 'wrong'],
+    validate: (w) => { const e = []; if (!Array.isArray(w.options) || w.options.length < 2) return ['match needs options[] (2+)']; if (!Array.isArray(w.items) || w.items.length < 2) return ['match needs items[] (2+)']; const vals = new Set(w.options.map((o) => o.value)); w.items.forEach((x) => { if (!x.id || !x.text || !x.why) e.push('match item needs id, text and why'); [].concat(x.answer).forEach((a) => { if (!vals.has(a)) e.push(`match item ${x.id}: answer "${a}" is not an option`); }); }); return e; } },
   checklist: { doc: 'Tick-off list. Config: items[].', events: () => ['all'], validate: (w) => (Array.isArray(w.items) && w.items.length >= 2 ? [] : ['checklist needs items[] (2+)']) },
 };
 

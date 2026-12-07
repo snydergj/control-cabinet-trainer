@@ -1,0 +1,17 @@
+/* ---- lesson 3 widgets: gauge, wire heat, voltage-drop run, bend, strip, match ---- */
+.w3-copper{fill:#d98a4e;stroke:#f3b07a;stroke-width:1}.w3-jacket{fill:#1d2535;stroke:#6b7a99;stroke-width:2}
+.w3-run{fill:#d98a4e}.w3-run.warm{fill:#e9a25a}.w3-run.hot{fill:#ff4d5e}
+.w3-bar{position:relative;height:10px;border-radius:6px;background:#0b1220;border:1px solid var(--line);margin:4px 0;overflow:hidden}
+.w3-fill{display:block;height:100%;background:var(--green)}.w3-fill.hot{background:#ff4d5e}
+.w3-mark{position:absolute;left:66%;top:0;bottom:0;width:2px;background:var(--amber)}
+.w3-state.hot{color:#ffd0d5}.w3-state.cool,.w3-state.warm{color:var(--green)}
+.w3-plus{stroke:var(--amber);stroke-width:4;fill:none}.w3-zero{stroke:var(--cyan);stroke-width:4;fill:none}
+.w3-caution{border-left:3px solid var(--amber);padding-left:8px}
+.w3-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.w3-bend{background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:8px}.w3-bend.cracked{border-color:#ff4d5e}
+.w3-cond{stroke:#d98a4e;stroke-width:8;stroke-linecap:round;fill:none}.w3-cond.stranded{stroke-dasharray:none}
+.w3-strands{stroke:#8a5530;stroke-width:1;fill:none}.w3-crack{fill:#ffd0d5}
+.w3-insul{fill:#1e5bd8}.w3-ferrule{fill:rgba(205,216,234,.12);stroke:#cdd8ea;stroke-width:1.5}
+.w3-row{background:#0b1220;border:1px solid var(--line);border-radius:10px;padding:6px 8px}.w3-row.hit{border-color:#25c26a}.w3-row.miss{border-color:var(--amber)}
+.w3-q{font-size:13.5px;margin-bottom:2px}
+.w3-sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid #6b7a99}
