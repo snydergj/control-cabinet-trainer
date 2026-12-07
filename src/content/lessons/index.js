@@ -2,5 +2,6 @@
 // and append it to LESSONS. Keep the list in number order.
 import lesson01 from './lesson-01.js';
 import lesson02 from './lesson-02.js';
+import lesson03 from './lesson-03.js';
 
-export const LESSONS = [lesson01, lesson02];
+export const LESSONS = [lesson01, lesson02, lesson03];

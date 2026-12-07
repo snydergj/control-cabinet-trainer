@@ -13,7 +13,7 @@ Lesson 1 shipped on 2026-12-03. The series was then paused, so lesson 2 is due o
 |---|------|-----|-------|-------|--------|
 | 1 | 2026-12-03 | Thu | The motor starter, one part at a time | Canvas | Done |
 | 2 | 2026-12-06 | Sun | Ohm's law and using a multimeter | Mini-Build | Done |
-| 3 | 2026-12-07 | Mon | Wire, AWG and wire color | Mini-Build | Todo |
+| 3 | 2026-12-07 | Mon | Wire, AWG and wire color | Mini-Build | Done |
 | 4 | 2026-12-08 | Tue | Terminal blocks and wire numbering | Mini-Build | Todo |
 | 5 | 2026-12-09 | Wed | Grounding and bonding | Mini-Build | Todo |
 | 6 | 2026-12-10 | Thu | Pushbuttons, selector switches and pilot lights | Mini-Build | Todo |
@@ -84,13 +84,13 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Date:** 2026-12-07
 **Build:** mini-Build `assign`: pick the wire size and colour for three loads and check the voltage drop.
 **Calculator:** vdrop
-**Status:** Todo
+**Status:** Done
 **Learning goals:**
 - Why wire size matters (current, heat). Read AWG: smaller number is thicker.
 - Stranded vs solid; insulation and temperature rating; common colors in panels.
 - Cut, strip and crimp a ferrule correctly.
 **Components:** machine tool wire, stranded and solid conductors, wire stripper, ferrule, crimp tool.
-**New glossary terms:** wire gauge (AWG), ampacity, stranded wire, solid wire, insulation, temperature rating, ferrule, crimp, wire color code, voltage drop.
+**New glossary terms:** 13 terms: wire gauge (AWG), ampacity, voltage drop, stranded wire, solid wire, insulation, temperature rating, machine tool wire (MTW), wire color code, neutral (grounded conductor), wire stripper, ferrule, crimp.
 **Slide outline:** (1) wire as a conductor; (2) AWG sizes; (3) ampacity; (4) stranded vs solid; (5) insulation; (6) color code (common real-world practice: black power, red AC control, blue DC control, white grounded, green ground; say "check your site's standard" and note that the course drawings use their own training colours); (7) ferrules and crimping; (8) recap.
 **Standards pointers:** UL 508A Section 29 (internal wiring); NEC 310.16, 200.6, 250.119. Verify specifics before citing.
 **Quiz focus:** which is thicker, which color goes where, why use ferrules.
