@@ -275,6 +275,12 @@ The slide shows it on the right under a green **TRY IT** badge. All text in a wi
 | `symbolguide` | **teaches** symbols: tap a card to read the name, meaning and how to spot it; an optional ungraded "what do you already know" warm-up | `symbols: [registry ids]` | `all-seen` |
 | `symbols` | **tests** symbols: tap the matching drawing for each name. It may only ask symbols an earlier `symbolguide` slide taught (a test enforces this) | `ask: [{symbol, name}]`, `choices: [registry ids]` | `solved` |
 | `checklist` | tick-off list | `items: [...]` | `all` |
+| `gauge` | AWG sizes drawn to scale from the gauge formula (lesson 3) | `sizes: [AWG]`, `start` | `thinnest thickest size:N` |
+| `wireheat` | current vs wire size on a labelled training heat model, not an ampacity table (lesson 3) | `sizes`, `amps`, `start` | `hot fixed cool` |
+| `vrun` | voltage drop along a two-wire run; uses the `vdrop` calculator maths (lesson 3) | `volts`, `amps`, `lengths`, `sizes`, `limit` | `long size big-drop fixed` |
+| `bend` | bend solid and stranded wire until the solid one cracks (lesson 3) | `solidLife` | `bend:solid bend:stranded cracked` |
+| `strip` | pick a strip length for a ferrule (lesson 3) | `target`, `tol`, `lengths` (mm) | `short long right` |
+| `match` | match each item to one shared option, with a `why` per item (generic; lesson 3 uses it for materials, jacket print and wire colours) | `options: [{value,text,swatch?}]`, `items: [{id,text,answer,why}]` | `matched wrong` |
 
 ### The `rungs` widget (use this one most; it needs no React)
 
@@ -341,7 +347,7 @@ build: { kind: 'mini', title: 'Set up the meter', brief: 'Plain-language task.',
 //   the learner fills a hardwired rung; each scenario is a list of steps { press, cut, expect } that is run on the rung solver
 ```
 
-Behaviour you get for free: a **Check build** button; a tick or cross per check with its hint; after **two misses** a **Show solution** button; a **Reset** button; a success box. Working examples to copy are in `src/content/buildExamples.js` and can be opened in the app at `#demo/build/meter` and `#demo/build/relay`. The planned Build idea for each lesson is in `CURRICULUM.md` (the **Build:** line). Passing the Quiz unlocks the Build; finishing the Build completes the lesson (lesson 1 counts as built when **Check build** comes back clean).
+If the Build needs maths, add `calc: '<id>'` to the build object and the shared calculator card is shown beside the task (lesson 3 uses `vdrop`). Behaviour you get for free: a **Check build** button; a tick or cross per check with its hint; after **two misses** a **Show solution** button; a **Reset** button; a success box. Working examples to copy are in `src/content/buildExamples.js` and can be opened in the app at `#demo/build/meter` and `#demo/build/relay`. The planned Build idea for each lesson is in `CURRICULUM.md` (the **Build:** line). Passing the Quiz unlocks the Build; finishing the Build completes the lesson (lesson 1 counts as built when **Check build** comes back clean).
 
 ## 6c. Locking, phones, see-also and feedback
 
