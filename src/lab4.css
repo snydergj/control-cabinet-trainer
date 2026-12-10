@@ -1,0 +1,17 @@
+/* ---- lesson 4 widgets: terminal strip, wire numbers, torque ---- */
+.t4-rail{fill:#5b6a86;stroke:#8796b2;stroke-width:1}
+.t4-stop{fill:#3a4a68;stroke:#8796b2;stroke-width:1}
+.t4-block{fill:#2b3446;stroke:#6b7a99;stroke-width:1.5}
+.t4-screw{fill:#0b1220;stroke:#cdd8ea;stroke-width:1.5}
+.t4-node{fill:rgba(56,189,248,.10);stroke:var(--cyan);stroke-width:1.5;stroke-dasharray:4 3}
+.t4-jumper{fill:#cdd8ea;stroke:#8796b2;stroke-width:1}
+.t4-lab{font-size:10.5px;fill:#8796b2}.t4-tag{font-size:11px}
+.t4-railv{stroke:#8796b2;stroke-width:3;fill:none}.t4-plus{fill:var(--amber)}.t4-zero{fill:var(--cyan)}
+.t4-wire{stroke:#cdd8ea;stroke-width:2.5;fill:none}
+.t4-term{fill:#0e1420;stroke:#e6edf7;stroke-width:2}
+.t4-dev{fill:#0e1420;stroke:#e6edf7;stroke-width:1.5}
+.t4-wno{font-weight:700}.t4-wno.unset{fill:#8796b2}.t4-wno.ok{fill:var(--green)}.t4-wno.miss{fill:var(--amber)}
+.t4-list{list-style:none;margin:6px 0;padding:0;display:grid;gap:4px}
+.t4-sel{background:#0b1220;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px 6px;font:600 12.5px var(--mono)}
+.t4-screwhead{fill:#cdd8ea}.t4-shaft{stroke:#cdd8ea;stroke-width:4}
+.t4-clamp{fill:#8796b2}.t4-clamp.crushed{fill:#ff4d5e}
