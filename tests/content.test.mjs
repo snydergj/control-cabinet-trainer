@@ -218,15 +218,16 @@ blocks.forEach((b) => {
   ok(ROADMAP.find((r) => r.number === n).build === true, `roadmap.js lesson ${n}: every lesson has a Build`);
 });
 ok(fs.existsSync(path.join(root, 'CONTENT_GUIDE.md')), 'CONTENT_GUIDE.md exists');
-// dated plan: lesson 1 shipped 2026-12-03; the series was paused, so lesson 2 is 2026-12-06 and then one lesson a day to lesson 21 on 2026-12-25
-const dayOf = (n) => { const d = n === 1 ? new Date(Date.UTC(2026, 11, 3)) : new Date(Date.UTC(2026, 11, 6 + n - 2)); return d.toISOString().slice(0, 10); };
+// dated plan: lesson 1 shipped 2026-12-03; after a pause lesson 2 was 2026-12-06 and lesson 3 2026-12-07; after a second pause
+// the plan was re-dated so lesson 4 is 2026-12-10 and then one lesson a day to lesson 21 on 2026-12-27
+const dayOf = (n) => { const d = n === 1 ? new Date(Date.UTC(2026, 11, 3)) : n <= 3 ? new Date(Date.UTC(2026, 11, 6 + n - 2)) : new Date(Date.UTC(2026, 11, 10 + n - 4)); return d.toISOString().slice(0, 10); };
 blocks.forEach((b) => {
   const n = Number(b.match(/^(\d+):/)[1]);
   const m = b.match(/\*\*Date:\*\* (\d{4}-\d\d-\d\d)/);
   ok(m && m[1] === dayOf(n), `CURRICULUM.md lesson ${n}: Date is ${dayOf(n)} (${m && m[1]})`);
   ok(cur.includes(`| ${n} |`) && new RegExp(`\\| ${n} \\|[^\\n]*${dayOf(n)}`).test(cur), `CURRICULUM.md plan table row for lesson ${n} on ${dayOf(n)}`);
 });
-ok(dayOf(21) === '2026-12-25' && dayOf(2) === '2026-12-06' && dayOf(1) === '2026-12-03', 'plan runs lesson 1 on Dec 3, lesson 2 on Dec 6 to lesson 21 on Dec 25');
+ok(dayOf(21) === '2026-12-27' && dayOf(4) === '2026-12-10' && dayOf(3) === '2026-12-07' && dayOf(2) === '2026-12-06' && dayOf(1) === '2026-12-03', 'plan runs lesson 1 on Dec 3, lessons 2-3 on Dec 6-7, then lesson 4 on Dec 10 to lesson 21 on Dec 27');
 const guide = fs.readFileSync(path.join(root, 'CONTENT_GUIDE.md'), 'utf8');
 for (const k of ['LESSON_FORMAT.md', '8 questions', 'pass mark of 7', 'recap', 'widget', 'ladder-logic-trainer', 'Cabinet Lab', 'Quiz', 'Build', 'mini-Build', 'symbols.js', 'shared circuit playground', 'calculator', 'Report an issue', 'seeAlso', 'section number']) ok(guide.includes(k), `CONTENT_GUIDE.md mentions "${k}"`);
 // the quiz step is called Quiz (style guide v1.1): never Check, never Test

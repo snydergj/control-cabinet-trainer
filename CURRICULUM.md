@@ -7,31 +7,31 @@ Lessons 1-21 build on each other. Order matters: a lesson may only use a glossar
 
 ## Dated plan (one lesson a day)
 
-Lesson 1 shipped on 2026-12-03. The series was then paused, so lesson 2 is due on 2026-12-06 and then one lesson a day, and lesson 21 lands on 2026-12-25. This is the same one-lesson-a-day rhythm as the Ladder Logic course (see its `curriculum/PLAN.md`). If a day is missed, publish the lowest-numbered `Todo` lesson the next day; do not skip ahead. Keep this table and the `**Date:**` / `**Status:**` lines in each lesson section below in sync (the tests check the dates).
+Lesson 1 shipped on 2026-12-03. The series was then paused, so lesson 2 was due on 2026-12-06 and lesson 3 on 2026-12-07. After a second two-day pause the plan was re-dated: lesson 4 is due on 2026-12-10 and then one lesson a day, and lesson 21 lands on 2026-12-27. This is the same one-lesson-a-day rhythm as the Ladder Logic course (see its `curriculum/PLAN.md`). If a day is missed, publish the lowest-numbered `Todo` lesson the next day; do not skip ahead. Keep this table and the `**Date:**` / `**Status:**` lines in each lesson section below in sync (the tests check the dates).
 
 | # | Date | Day | Title | Build | Status |
 |---|------|-----|-------|-------|--------|
 | 1 | 2026-12-03 | Thu | The motor starter, one part at a time | Canvas | Done |
 | 2 | 2026-12-06 | Sun | Ohm's law and using a multimeter | Mini-Build | Done |
 | 3 | 2026-12-07 | Mon | Wire, AWG and wire color | Mini-Build | Done |
-| 4 | 2026-12-08 | Tue | Terminal blocks and wire numbering | Mini-Build | Todo |
-| 5 | 2026-12-09 | Wed | Grounding and bonding | Mini-Build | Todo |
-| 6 | 2026-12-10 | Thu | Pushbuttons, selector switches and pilot lights | Mini-Build | Todo |
-| 7 | 2026-12-11 | Fri | Relays and relay logic | Mini-Build | Todo |
-| 8 | 2026-12-12 | Sat | 24 V DC power supplies | Mini-Build | Todo |
-| 9 | 2026-12-13 | Sun | PLC inputs | Mini-Build | Todo |
-| 10 | 2026-12-14 | Mon | PLC outputs | Mini-Build | Todo |
-| 11 | 2026-12-15 | Tue | Sensors: proximity, photoelectric, PNP and NPN | Mini-Build | Todo |
-| 12 | 2026-12-16 | Wed | Motor basics and nameplates | Mini-Build | Todo |
-| 13 | 2026-12-17 | Thu | Contactors vs relays | Mini-Build | Todo |
-| 14 | 2026-12-18 | Fri | Overload relays in depth | Mini-Build | Todo |
-| 15 | 2026-12-19 | Sat | The reversing starter | Mini-Build | Todo |
-| 16 | 2026-12-20 | Sun | Variable frequency drive (VFD) basics | Mini-Build | Todo |
-| 17 | 2026-12-21 | Mon | Safety relays and E-stop categories | Mini-Build | Todo |
-| 18 | 2026-12-22 | Tue | Enclosures, NEMA ratings and heat load | Mini-Build | Todo |
-| 19 | 2026-12-23 | Wed | Reading a full schematic set | Mini-Build | Todo |
-| 20 | 2026-12-24 | Thu | Short-circuit current rating (SCCR) basics | Mini-Build | Todo |
-| 21 | 2026-12-25 | Fri | Capstone: design review of a complete panel | Mini-Build | Todo |
+| 4 | 2026-12-10 | Thu | Terminal blocks and wire numbering | Mini-Build | Todo |
+| 5 | 2026-12-11 | Fri | Grounding and bonding | Mini-Build | Todo |
+| 6 | 2026-12-12 | Sat | Pushbuttons, selector switches and pilot lights | Mini-Build | Todo |
+| 7 | 2026-12-13 | Sun | Relays and relay logic | Mini-Build | Todo |
+| 8 | 2026-12-14 | Mon | 24 V DC power supplies | Mini-Build | Todo |
+| 9 | 2026-12-15 | Tue | PLC inputs | Mini-Build | Todo |
+| 10 | 2026-12-16 | Wed | PLC outputs | Mini-Build | Todo |
+| 11 | 2026-12-17 | Thu | Sensors: proximity, photoelectric, PNP and NPN | Mini-Build | Todo |
+| 12 | 2026-12-18 | Fri | Motor basics and nameplates | Mini-Build | Todo |
+| 13 | 2026-12-19 | Sat | Contactors vs relays | Mini-Build | Todo |
+| 14 | 2026-12-20 | Sun | Overload relays in depth | Mini-Build | Todo |
+| 15 | 2026-12-21 | Mon | The reversing starter | Mini-Build | Todo |
+| 16 | 2026-12-22 | Tue | Variable frequency drive (VFD) basics | Mini-Build | Todo |
+| 17 | 2026-12-23 | Wed | Safety relays and E-stop categories | Mini-Build | Todo |
+| 18 | 2026-12-24 | Thu | Enclosures, NEMA ratings and heat load | Mini-Build | Todo |
+| 19 | 2026-12-25 | Fri | Reading a full schematic set | Mini-Build | Todo |
+| 20 | 2026-12-26 | Sat | Short-circuit current rating (SCCR) basics | Mini-Build | Todo |
+| 21 | 2026-12-27 | Sun | Capstone: design review of a complete panel | Mini-Build | Todo |
 
 ## How a fresh agent should use this file
 
@@ -96,7 +96,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** which is thicker, which color goes where, why use ferrules.
 
 ## Lesson 4: Terminal blocks and wire numbering
-**Date:** 2026-12-08
+**Date:** 2026-12-10
 **Build:** mini-Build `assign`: number the terminals and wires of a small control circuit.
 **Calculator:** none
 **Status:** Todo
@@ -111,7 +111,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** field vs internal wiring, what a wire number tells you, why torque matters.
 
 ## Lesson 5: Grounding and bonding
-**Date:** 2026-12-09
+**Date:** 2026-12-11
 **Build:** mini-Build `assign`: choose which parts get bonded and where the X2 bond goes.
 **Calculator:** none
 **Status:** Todo
@@ -126,7 +126,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** trace a fault path; which parts must be bonded; what X2 bonding does.
 
 ## Lesson 6: Pushbuttons, selector switches and pilot lights
-**Date:** 2026-12-10
+**Date:** 2026-12-12
 **Build:** mini-Build `assign`: wire a Start/Stop station with the right contact types.
 **Calculator:** none
 **Status:** Todo
@@ -141,7 +141,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** pick the right operator, color choices, NO/NC blocks.
 
 ## Lesson 7: Relays and relay logic
-**Date:** 2026-12-11
+**Date:** 2026-12-13
 **Build:** mini-Build `relay`: build a relay circuit that turns a lamp on and holds it.
 **Calculator:** none
 **Status:** Todo
@@ -156,7 +156,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** which contact combination makes AND/OR, contact forms, why suppress.
 
 ## Lesson 8: 24 V DC power supplies
-**Date:** 2026-12-12
+**Date:** 2026-12-14
 **Build:** mini-Build `assign`: size a 24 V supply and connect it to a load.
 **Calculator:** ohms
 **Status:** Todo
@@ -171,7 +171,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** which terminal is which, sizing with margin, what happens with reverse polarity.
 
 ## Lesson 9: PLC inputs
-**Date:** 2026-12-13
+**Date:** 2026-12-15
 **Build:** mini-Build `assign`: land a sensor on a PLC input, sinking or sourcing.
 **Calculator:** none
 **Status:** Todo
@@ -186,7 +186,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** scan order, how an input wires, discrete vs analog.
 
 ## Lesson 10: PLC outputs
-**Date:** 2026-12-14
+**Date:** 2026-12-16
 **Build:** mini-Build `assign`: land a lamp and a coil on PLC outputs.
 **Calculator:** none
 **Status:** Todo
@@ -201,7 +201,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** pick the output type; why use an interposing relay; why a flyback diode.
 
 ## Lesson 11: Sensors: proximity, photoelectric, PNP and NPN
-**Date:** 2026-12-15
+**Date:** 2026-12-17
 **Build:** mini-Build `assign`: wire a PNP and an NPN sensor to the right inputs.
 **Calculator:** none
 **Status:** Todo
@@ -216,7 +216,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** PNP vs NPN, pick a sensor for a task.
 
 ## Lesson 12: Motor basics and nameplates
-**Date:** 2026-12-16
+**Date:** 2026-12-18
 **Build:** mini-Build `assign`: read a nameplate and compare it with the estimated full-load amps.
 **Calculator:** fla
 **Status:** Todo
@@ -231,7 +231,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** nameplate reading and what each item is used for.
 
 ## Lesson 13: Contactors vs relays
-**Date:** 2026-12-17
+**Date:** 2026-12-19
 **Build:** mini-Build `assign`: choose a contactor or a relay for each of three jobs.
 **Calculator:** fla
 **Status:** Todo
@@ -246,7 +246,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** pick relay or contactor, read a rating, coil voltage.
 
 ## Lesson 14: Overload relays in depth
-**Date:** 2026-12-18
+**Date:** 2026-12-20
 **Build:** mini-Build `assign`: set the overload dial from the nameplate.
 **Calculator:** fla
 **Status:** Todo
@@ -261,7 +261,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** where to read the setting, trip class meaning, why a relay keeps tripping.
 
 ## Lesson 15: The reversing starter
-**Date:** 2026-12-19
+**Date:** 2026-12-21
 **Build:** mini-Build `relay`: build the reversing interlock.
 **Calculator:** none
 **Status:** Todo
@@ -276,7 +276,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** which two wires swap; why interlocks; trace a button press.
 
 ## Lesson 16: Variable frequency drive (VFD) basics
-**Date:** 2026-12-20
+**Date:** 2026-12-22
 **Build:** mini-Build `assign`: wire the control inputs of a VFD.
 **Calculator:** none
 **Status:** Todo
@@ -291,7 +291,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** what changes motor speed, power vs control terminals, why parameters matter.
 
 ## Lesson 17: Safety relays and E-stop categories
-**Date:** 2026-12-21
+**Date:** 2026-12-23
 **Build:** mini-Build `relay`: build a safety-relay E-stop chain.
 **Calculator:** none
 **Status:** Todo
@@ -306,7 +306,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** why two channels, category differences, manual reset.
 
 ## Lesson 18: Enclosures, NEMA ratings and heat load
-**Date:** 2026-12-22
+**Date:** 2026-12-24
 **Build:** mini-Build `assign`: pick an enclosure and check the heat load.
 **Calculator:** none
 **Status:** Todo
@@ -321,7 +321,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** pick a NEMA type, sum a heat load, pick cooling.
 
 ## Lesson 19: Reading a full schematic set
-**Date:** 2026-12-23
+**Date:** 2026-12-25
 **Build:** mini-Build `assign`: find the mistakes in a short schematic set.
 **Calculator:** none
 **Status:** Todo
@@ -336,7 +336,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** find a part from a reference; read a revision.
 
 ## Lesson 20: Short-circuit current rating (SCCR) basics
-**Date:** 2026-12-24
+**Date:** 2026-12-26
 **Build:** mini-Build `assign`: check a panel's SCCR from the part ratings.
 **Calculator:** none
 **Status:** Todo
@@ -351,7 +351,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Quiz focus:** what SCCR is, weakest link, where to find ratings.
 
 ## Lesson 21: Capstone: design review of a complete panel
-**Date:** 2026-12-25
+**Date:** 2026-12-27
 **Build:** mini-Build `assign`: fix the planted mistakes in a complete panel.
 **Calculator:** none
 **Status:** Todo
