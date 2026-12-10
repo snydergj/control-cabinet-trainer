@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test:engine": "node tests/engine.test.mjs",
     "test:content": "node tests/content.test.mjs",
-    "test": "npm run test:content && npm run test:style && npm run test:engine && npm run test:rungs && npm run test:tips && npm run test:meter && npm run test:wire",
+    "test": "npm run test:content && npm run test:style && npm run test:engine && npm run test:rungs && npm run test:tips && npm run test:meter && npm run test:wire && npm run test:terminals",
     "build:docs": "vite build && rm -rf docs && cp -r dist docs",
     "test:e2e": "node tests/verify.cjs",
     "test:e2e:lab2": "node tests/verify-lab2.cjs",
@@ -18,7 +18,9 @@
     "test:rungs": "node tests/rungs.test.mjs",
     "test:style": "node tests/style.test.mjs",
     "test:wire": "node tests/wire.test.mjs",
-    "test:e2e:lab3": "node tests/verify-lab3.cjs"
+    "test:e2e:lab3": "node tests/verify-lab3.cjs",
+    "test:terminals": "node tests/terminals.test.mjs",
+    "test:e2e:lab4": "node tests/verify-lab4.cjs"
   },
   "dependencies": {
     "@xyflow/react": "^12.8.0",

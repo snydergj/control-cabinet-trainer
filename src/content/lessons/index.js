@@ -3,5 +3,6 @@
 import lesson01 from './lesson-01.js';
 import lesson02 from './lesson-02.js';
 import lesson03 from './lesson-03.js';
+import lesson04 from './lesson-04.js';
 
-export const LESSONS = [lesson01, lesson02, lesson03];
+export const LESSONS = [lesson01, lesson02, lesson03, lesson04];

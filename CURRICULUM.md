@@ -14,7 +14,7 @@ Lesson 1 shipped on 2026-12-03. The series was then paused, so lesson 2 was due 
 | 1 | 2026-12-03 | Thu | The motor starter, one part at a time | Canvas | Done |
 | 2 | 2026-12-06 | Sun | Ohm's law and using a multimeter | Mini-Build | Done |
 | 3 | 2026-12-07 | Mon | Wire, AWG and wire color | Mini-Build | Done |
-| 4 | 2026-12-10 | Thu | Terminal blocks and wire numbering | Mini-Build | Todo |
+| 4 | 2026-12-10 | Thu | Terminal blocks and wire numbering | Mini-Build | Done ✅ |
 | 5 | 2026-12-11 | Fri | Grounding and bonding | Mini-Build | Todo |
 | 6 | 2026-12-12 | Sat | Pushbuttons, selector switches and pilot lights | Mini-Build | Todo |
 | 7 | 2026-12-13 | Sun | Relays and relay logic | Mini-Build | Todo |
@@ -97,15 +97,15 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 
 ## Lesson 4: Terminal blocks and wire numbering
 **Date:** 2026-12-10
-**Build:** mini-Build `assign`: number the terminals and wires of a small control circuit.
+**Build:** mini-Build `assign`: number the terminals and wires of a remote Start/Stop station (three-wire control on strip X1), land its ground and finish the strip.
 **Calculator:** none
-**Status:** Todo
+**Status:** Done ✅
 **Learning goals:**
 - What a terminal block is and why panels use them for field wiring.
 - Read wire numbers and wire markers; tighten to the right torque.
 - Where field wires land versus internal wiring.
 **Components:** DIN rail, terminal block, jumper bar, end stop, ground terminal block, wire marker.
-**New glossary terms:** DIN rail, terminal block, jumper bar, end stop, wire number, wire marker, field wiring, internal wiring, torque, torque screwdriver.
+**New glossary terms:** 12 terms (1 with a new drawing symbol, `TERMINAL`): field wiring, internal wiring, DIN rail, terminal block, end stop, ground terminal block, jumper bar, node, wire number, wire marker, torque, torque screwdriver.
 **Slide outline:** (1) why terminal blocks; (2) DIN rail; (3) one terminal block; (4) jumpers; (5) ground block; (6) wire numbers; (7) torque; (8) recap.
 **Standards pointers:** UL 508A Sections 28 (field wiring), 29 (internal wiring), 37 (field wiring terminals for control circuits).
 **Quiz focus:** field vs internal wiring, what a wire number tells you, why torque matters.

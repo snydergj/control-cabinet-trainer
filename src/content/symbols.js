@@ -66,6 +66,9 @@ export const SYMBOLS = {
   DC_SOURCE: { shape: 'battery', name: 'DC source (battery)', short: 'DC source', designation: 'G', kind: 'power', term: 'battery',
     meaning: 'A source of direct-current voltage. The long plate is the plus side and the short plate is the minus side.',
     look: 'Two parallel plates, one long and one short, with a wire to each.' },
+  TERMINAL: { shape: 'terminal', name: 'Terminal (terminal block)', short: 'Terminal', designation: 'X', kind: 'power', term: 'terminal-block',
+    meaning: 'A point where a wire is clamped. On a terminal strip it is tagged with the strip and its number, such as X1:3. The wire passes straight through, so both sides are the same node.',
+    look: 'A small open circle in the wire, with a tag such as X1:3 beside it. Some drawings use a small square instead.' },
 };
 
 export const SYMBOL_IDS = Object.keys(SYMBOLS);

@@ -127,6 +127,19 @@ const BASE = [
   E('wire-stripper', 'wire stripper', null, 'A hand tool that cuts through the insulation and pulls it off the end of a wire, without cutting the copper.', 'Gets the wire end ready for a ferrule or a terminal. The right notch for the gauge keeps the strands from being nicked.', ['insulation', 'ferrule', 'awg']),
   E('ferrule', 'ferrule', null, 'A small metal sleeve, often with a plastic collar, that is squeezed onto the stripped end of a stranded wire.', 'Holds all the strands together so they land fully in the terminal and none stick out.', ['stranded-wire', 'crimp', 'terminal']),
   E('crimp', 'crimp', null, 'To squeeze a metal sleeve or connector onto a wire with a crimp tool until it grips tightly. The squeezed joint is also called a crimp.', 'Fixes a ferrule or connector to a wire. A good crimp passes a firm tug test.', ['ferrule', 'wire-stripper']),
+  // ---- lesson 4: terminal blocks and wire numbering ----
+  E('field-wiring', 'field wiring', null, 'The wires and cables that run between the panel and the machine or building, such as the cable to a push-button station or a motor. They are installed on site.', 'Field wires land on terminal blocks, so the panel can be built, tested and shipped first, then connected.', ['internal-wiring', 'terminal-block', 'field-device']),
+  E('internal-wiring', 'internal wiring', null, 'The wires that stay inside the panel, from one device to another, such as from a fuse to a relay. The panel builder installs them.', 'Kept separate from field wiring, so the field side can be changed without touching the panel builder\'s wiring.', ['field-wiring', 'terminal-block', 'conductor']),
+  E('din-rail', 'DIN rail', null, 'A standard metal mounting track, usually 35 mm wide, screwed to the backplate. Parts clip onto it. DIN stands for Deutsches Institut f\u00FCr Normung, the German standards body.', 'Lets you clip terminal blocks, relays and power supplies on in a neat row, and move or add them later.', ['terminal-block', 'end-stop', 'backplate']),
+  E('terminal-block', 'terminal block', null, 'A small insulated block that clips onto a DIN rail. A metal bar inside joins a clamp on each side, so a wire landed on one side connects to the wire on the other. A row of them is a terminal strip.', 'The meeting point where field wires connect to internal wires, with a numbered place for every wire.', ['din-rail', 'field-wiring', 'internal-wiring', 'terminal']),
+  E('end-stop', 'end stop', null, 'A small clamp that locks onto the DIN rail at each end of a row of terminal blocks.', 'Keeps the terminal blocks pressed together so they cannot slide apart along the rail.', ['din-rail', 'terminal-block']),
+  E('ground-terminal-block', 'ground terminal block', null, 'A green-yellow terminal block whose foot connects straight to the metal DIN rail, and so to the backplate and ground.', 'Gives every ground wire its own clamp on the strip. It is used only for ground wires, never for 0 V or the neutral.', ['ground', 'terminal-block', 'din-rail']),
+  E('jumper-bar', 'jumper bar', null, 'A short metal comb or bar that pushes into neighbouring terminal blocks and joins them together.', 'Shares one supply, such as 0 V, across several terminals without extra loose wires.', ['terminal-block', 'node']),
+  E('node', 'node', null, 'All the points in a circuit that are joined by wire or metal with nothing in between, so they are always at the same voltage.', 'Each node gets one wire number. Measuring between two points on the same node reads about 0 volts.', ['wire-number', 'jumper-bar', 'circuit']),
+  E('wire-number', 'wire number', null, 'The label given to a wire on the drawing and on the wire itself. In this course every wire on the same node has the same number.', 'Lets you find any wire on the drawing and in the panel, and tells you which wires are joined.', ['node', 'wire-marker', 'terminal-block']),
+  E('wire-marker', 'wire marker', null, 'A printed sleeve or label on each end of a wire that shows its wire number.', 'Lets you read the wire number in the panel without tracing the wire.', ['wire-number', 'ferrule']),
+  E('torque', 'torque', null, 'A twisting force, such as how hard a screw is turned. It is measured in newton-metres (N\u00B7m) or pound-inches (lb-in).', 'Each terminal has a tightening torque from its maker. Too little and the wire works loose; too much and the screw, clamp or wire is damaged.', ['torque-screwdriver', 'terminal-block']),
+  E('torque-screwdriver', 'torque screwdriver', null, 'A screwdriver that you set to a torque value. It clicks or slips when that value is reached, so it cannot be over-tightened.', 'Tightens terminal screws to the maker\'s value every time, instead of by feel.', ['torque', 'terminal-block']),
 ];
 
 // Merge in the wording shared with the Ladder Logic course. Entries whose id exists there get:
@@ -142,6 +155,7 @@ export const SYMBOL_FOR = {
   'no-contact': 'CONTACT_NO', 'nc-contact': 'CONTACT_NC', coil: 'COIL', 'pb-no': 'PB_NO', 'pb-nc': 'PB_NC', fuse: 'FUSE', ol: 'OVERLOAD', motor: 'MOTOR',
   disconnect: 'DISCONNECT', contactor: 'CONTACTOR_POLES', 'control-transformer': 'TRANSFORMER', ground: 'GROUND', 'e-stop': 'ESTOP', lamp: 'LAMP',
   no: 'PB_NO', nc: 'PB_NC', resistor: 'RESISTOR', battery: 'DC_SOURCE', pb: 'PB_NO', contact: 'CONTACT_NO', 'auxiliary-contact': 'CONTACT_NO', pole: 'CONTACT_NO',
+  'terminal-block': 'TERMINAL', 'ground-terminal-block': 'GROUND',
 };
 export const GLOSSARY = BASE.map((g) => {
   const s = LADDER_SHARED[g.id];
