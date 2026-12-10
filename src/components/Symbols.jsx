@@ -14,7 +14,7 @@ const contactBase = (nc) => (<>
 export const SYMBOL_KIND = {
   supply: 'power', disconnect: 'power', fuse: 'power', 'contactor-poles': 'power', overload: 'power', motor: 'power', transformer: 'power',
   ground: 'pe', 'nc-contact': 'control', 'no-contact': 'control', coil: 'control', estop: 'control', 'push-stop': 'control', 'push-start': 'control',
-  'pb-no': 'control', 'pb-nc': 'control', lamp: 'control', resistor: 'power', battery: 'power',
+  'pb-no': 'control', 'pb-nc': 'control', lamp: 'control', resistor: 'power', battery: 'power', terminal: 'power',
 };
 
 const SHAPES = {
@@ -61,6 +61,7 @@ const SHAPES = {
   lamp: () => (<><path d="M0 -22 V-14 M0 14 V22" /><circle cx="0" cy="0" r="14" fill={BG} /><path d="M-10 -10 L10 10 M10 -10 L-10 10" /></>),
   resistor: () => (<><path d="M0 -26 V-14 M0 14 V26" /><rect x="-7" y="-14" width="14" height="28" fill={BG} /></>),
   battery: () => (<><path d="M0 -26 V-4 M0 4 V26 M-13 -4 H13 M-7 4 H7" /><text x="-20" y="-8" fontSize="10" className="symtxt">+</text></>),
+  terminal: () => (<><path d="M0 -26 V-7 M0 7 V26" /><circle cx="0" cy="0" r="7" fill={BG} /></>),
   estop: () => (<>{contactBase(true)}<path d="M0 0 H10" /><path d="M10 -11 Q27 0 10 11 Z" className="estopk" /></>),
 };
 

@@ -8,6 +8,7 @@
 import { SYMBOLS, SYMBOL_IDS } from './symbols.js';
 import { validateRungs, tagsOf } from '../engine/rungs.js';
 import { METER_EVENTS, DIAL_IDS } from '../engine/meter.js';
+import { stripMatches, jumpersFor, chainNumbers } from '../engine/terminals.js';
 
 export const POWER_PARTS = ['supply', 'disconnect', 'fuses', 'contactor', 'overload', 'motor'];
 export const STARTER_CONTROLS = ['disc', 'loto', 'blow', 'coil', 'coiltoggle', 'jam', 'reset', 'swap'];
@@ -79,6 +80,18 @@ export const WIDGET_TYPES = {
     validate: (w) => (w.target > 0 && Array.isArray(w.lengths) && w.lengths.length >= 3 ? [] : ['strip needs target > 0 and lengths[] (3+)']) },
   match: { doc: 'Match each item to one of the shared options. Config: options [{value,text,swatch?}], items [{id,text,answer (value or [values]),why}].', events: () => ['matched', 'wrong'],
     validate: (w) => { const e = []; if (!Array.isArray(w.options) || w.options.length < 2) return ['match needs options[] (2+)']; if (!Array.isArray(w.items) || w.items.length < 2) return ['match needs items[] (2+)']; const vals = new Set(w.options.map((o) => o.value)); w.items.forEach((x) => { if (!x.id || !x.text || !x.why) e.push('match item needs id, text and why'); [].concat(x.answer).forEach((a) => { if (!vals.has(a)) e.push(`match item ${x.id}: answer "${a}" is not an option`); }); }); return e; } },
+  // ---- lesson 4: terminal blocks and wire numbering (src/components/widgets/TermLab.jsx, logic in src/engine/terminals.js) ----
+  tstrip: { doc: 'A terminal strip on a DIN rail: add jumpers and see which terminals become one node. Config: count, strip (e.g. X1), labels [per terminal], goal [[terminal numbers to join]], start [jumpers].', events: () => ['jumper', 'unjumper', 'goal', 'wrong'],
+    validate: (w) => { const e = []; if (!Number.isInteger(w.count) || w.count < 3 || w.count > 12) return ['tstrip needs count (3 to 12)'];
+      (w.goal || []).forEach((g) => { const s = [...g].sort((a, b) => a - b); if (s.length < 2 || s.some((t) => !Number.isInteger(t) || t < 1 || t > w.count) || s.some((t, k) => k && t !== s[k - 1] + 1)) e.push('tstrip goal groups must be runs of 2+ neighbouring terminals'); });
+      if (w.goal && !e.length && !stripMatches(w.count, jumpersFor(w.goal), w.goal)) e.push('tstrip goal cannot be reached');
+      if (w.labels && w.labels.length > w.count) e.push('tstrip has more labels than terminals'); return e; } },
+  wirenum: { doc: 'Node-based wire numbers along one series path. Config: chain [{tag, name, pass (true = terminal block)}], from (left rail), to (right rail), numbers [choices].', events: () => ['numbered', 'same', 'wrong'],
+    validate: (w) => { const e = []; if (!Array.isArray(w.chain) || w.chain.length < 2 || !w.chain.every((c) => c.tag)) return ['wirenum needs chain[] (2+) with tags'];
+      const right = chainNumbers(w.chain, { from: w.from, to: w.to }); const nums = w.numbers || ['1', '2', '3', '4'];
+      right.slice(1, -1).forEach((r) => { if (!nums.includes(r)) e.push(`wirenum numbers[] must include "${r}"`); }); return e; } },
+  torque: { doc: 'Tighten a screw clamp: too loose, right, too tight. Config: target, tol, values [example torques], unit.', events: () => ['loose', 'right', 'tight'],
+    validate: (w) => { const e = []; if (!(w.target > 0)) e.push('torque needs target > 0'); if (!Array.isArray(w.values) || w.values.length < 3) e.push('torque needs values[] (3+)'); return e; } },
   checklist: { doc: 'Tick-off list. Config: items[].', events: () => ['all'], validate: (w) => (Array.isArray(w.items) && w.items.length >= 2 ? [] : ['checklist needs items[] (2+)']) },
 };
 

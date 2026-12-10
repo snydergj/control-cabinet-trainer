@@ -215,7 +215,7 @@ The drawing is 780 by 420. Power runs top to bottom on the left, control runs le
 
 **Program tags** (widget `devices[].tag`, rung tokens) are `UPPER_SNAKE` and say what the device does: `START_PB`, `STOP_PB`, `ESTOP_PB`, `MOTOR_OL`, `LAMP_A`. Give each device a `desig` (the drawing tag, for example `S3`) so the picture and the program agree. Never use a bare `START`, `STOP` or `ESTOP`. (`FU:` in `rungs.js` is engine syntax for a fuse and stays.)
 
-**Wire numbers are node-based.** One number per electrical node, the same number at every end of every wire that touches it. Control nodes are numbered `1, 2, 3 ...` in rung order (from the transformer's `X1`, through the fuse, E-stop, Stop, Start with its seal-in, the coil and the overload contact, to `X2`). Line side is `L1/L2/L3`, ground is `PE`. In this course the power nodes after the disconnect continue the count (6, 7, 8 ...) in flow order. In drawings use `{ t: 'wno' }` items (diagram layers) or let `RungDrawing` number them. The Build's printable wiring list (`wiringList` in `src/engine/rules.js`) uses the same scheme.
+**Wire numbers are node-based.** One number per electrical node, the same number at every end of every wire that touches it. Control nodes are numbered `1, 2, 3 ...` in rung order (from the transformer's `X1`, through the fuse, E-stop, Stop, Start with its seal-in, the coil and the overload contact, to `X2`). Line side is `L1/L2/L3`, ground is `PE`. In this course the power nodes after the disconnect continue the count (6, 7, 8 ...) in flow order. A terminal block passes a wire straight through, so both of its sides carry the same number; terminal numbers (`X1:3`) and wire numbers are separate and often differ (lesson 4 teaches this, and `chainNumbers` in `src/engine/terminals.js` is the reference). In drawings use `{ t: 'wno' }` items (diagram layers) or let `RungDrawing` number them. The Build's printable wiring list (`wiringList` in `src/engine/rules.js`) uses the same scheme.
 
 **Drawings** show contacts at rest (NO open, NC closed) and number the rungs.
 
@@ -281,6 +281,9 @@ The slide shows it on the right under a green **TRY IT** badge. All text in a wi
 | `bend` | bend solid and stranded wire until the solid one cracks (lesson 3) | `solidLife` | `bend:solid bend:stranded cracked` |
 | `strip` | pick a strip length for a ferrule (lesson 3) | `target`, `tol`, `lengths` (mm) | `short long right` |
 | `match` | match each item to one shared option, with a `why` per item (generic; lesson 3 uses it for materials, jacket print and wire colours) | `options: [{value,text,swatch?}]`, `items: [{id,text,answer,why}]` | `matched wrong` |
+| `tstrip` | a terminal strip on a DIN rail: add jumpers and see which terminals become one node; warns about a jumper the drawing does not show (lesson 4) | `count`, `strip`, `labels`, `goal: [[terminal numbers]]`, `start` | `jumper unjumper goal wrong` |
+| `wirenum` | node-based wire numbers along one series path; a terminal block (`pass: true`) keeps the number, a device starts the next one; uses `chainNumbers` in `src/engine/terminals.js` (lesson 4) | `chain: [{tag,name,pass}]`, `from`, `to`, `numbers` | `numbered same wrong` |
+| `torque` | tighten a screw clamp to example torques: too loose, right, too tight, shown in N·m and lb-in (lesson 4) | `target`, `tol`, `values`, `unit` | `loose right tight` |
 
 ### The `rungs` widget (use this one most; it needs no React)
 
@@ -394,6 +397,8 @@ Run from the project root (`app/`):
 | `npm run test:rungs` | The hardwired rung solver behind the widgets. |
 | `npm run test:tips` | The pro-tip gate (chance, cooldown, no repeats, toggle). |
 | `npm run build` | Production build into `dist/`. |
+| `npm run test:terminals` | Terminal strip nodes, node-based wire numbers and torque judging (lesson 4), and that lesson 4's widgets and Build agree with them. |
+| `npm run test:e2e:lab2`, `test:e2e:lab3`, `test:e2e:lab4` | Headless Chrome run for one lesson: every widget clicked to its challenge, glossary deep links, the Quiz and the mini-Build. Run after `npm run build`. |
 | `npm run test:e2e` | Headless Chrome run: no console errors, slide navigation, every widget clicked through until its challenge is done, glossary popover and deep links, the Quiz (8 questions, 7 to pass), the Build gate, the symbol slides, the glossary symbols and the mini-Build demos. Needs Chrome (set `CHROME=/path` if not at `/usr/bin/google-chrome`) and `playwright-core`; see the top of `tests/verify.cjs`. |
 | `npm test` | Content, style, engine, rungs and tips tests together. |
 | `npm run dev` | Local dev server. |
