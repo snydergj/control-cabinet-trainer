@@ -27,7 +27,7 @@ The shared rules, in short:
 5. **A glossary with deep links**; shared terms keep the same ids and wording as the ladder glossary (section 4).
 6. **A Quiz of 8 questions with a pass mark of 7, then a Build.** Every lesson has a Build (section 6b). The flow is **Slides / Quiz / Build** (plus **Review** for the wiring-canvas Build in lesson 1).
 7. **Pro tips are random and occasional** (chance 0.33, 25 s cooldown, no repeats until the pool is used up, can be turned off). Do not make them fire every time.
-8. **One lesson a day** on the dated plan in `CURRICULUM.md`.
+8. **One lesson every 3 days** on the dated plan in `CURRICULUM.md` (since lesson 5, so each lesson can be proofread; lessons 1 to 4 were daily or near-daily).
 
 The step is called **Quiz** everywhere the learner sees it (it was briefly "Check", then "Test"). The Build step's **Check build** button, which grades the work, keeps its name. The route is `#lesson/N/quiz`.
 
@@ -284,6 +284,9 @@ The slide shows it on the right under a green **TRY IT** badge. All text in a wi
 | `tstrip` | a terminal strip on a DIN rail: add jumpers and see which terminals become one node; warns about a jumper the drawing does not show (lesson 4) | `count`, `strip`, `labels`, `goal: [[terminal numbers]]`, `start` | `jumper unjumper goal wrong` |
 | `wirenum` | node-based wire numbers along one series path; a terminal block (`pass: true`) keeps the number, a device starts the next one; uses `chainNumbers` in `src/engine/terminals.js` (lesson 4) | `chain: [{tag,name,pass}]`, `from`, `to`, `numbers` | `numbered same wrong` |
 | `torque` | tighten a screw clamp to example torques: too loose, right, too tight, shown in N·m and lb-in (lesson 4) | `target`, `tol`, `values`, `unit` | `loose right tight` |
+| `faultloop` | a live wire touches a metal box: pick the fault path and read the fault current (Ohm's law), the box voltage and whether the fuse opens fast, slowly or never; hold to touch the box. Uses `faultLoop` in `src/engine/grounding.js` (lesson 5) | `paths: [{id,label,ohms (null = none)}]`, `volts`, `rLine`, `fuseAmps`, `rBody` (example values) | `fast slow never touch shock path:ID` |
+| `bondmap` | bond each metal part back to the ground bar; a part counts only when its own bond is good and the part it bonds to is grounded. Uses `bondState` (lesson 5) | `parts` (subset of backplate, rail, enclosure, door, motor), `start: {part: method}` | `all-bonded bad bonded:PART` |
+| `x2bond` | a 120 V control circuit fed from X1/X2: choose which side is bonded, rub wire 2 or 3 against grounded metal, press Start and Stop. Uses `controlState` (lesson 5) | `bonds` (subset of X2, X1, none), `faults` (subset of 1, 2, 3), `start` | `bond:X2 bond:X1 bond:none blown runaway hidden running stopped` |
 
 ### The `rungs` widget (use this one most; it needs no React)
 
@@ -398,7 +401,8 @@ Run from the project root (`app/`):
 | `npm run test:tips` | The pro-tip gate (chance, cooldown, no repeats, toggle). |
 | `npm run build` | Production build into `dist/`. |
 | `npm run test:terminals` | Terminal strip nodes, node-based wire numbers and torque judging (lesson 4), and that lesson 4's widgets and Build agree with them. |
-| `npm run test:e2e:lab2`, `test:e2e:lab3`, `test:e2e:lab4` | Headless Chrome run for one lesson: every widget clicked to its challenge, glossary deep links, the Quiz and the mini-Build. Run after `npm run build`. |
+| `npm run test:grounding` | Fault-loop maths, the bond map and the control-transformer bond model (lesson 5), and that lesson 5's widgets and Build agree with them. |
+| `npm run test:e2e:lab2`, `test:e2e:lab3`, `test:e2e:lab4`, `test:e2e:lab5` | Headless Chrome run for one lesson: every widget clicked to its challenge, glossary deep links, the Quiz and the mini-Build. Run after `npm run build`. |
 | `npm run test:e2e` | Headless Chrome run: no console errors, slide navigation, every widget clicked through until its challenge is done, glossary popover and deep links, the Quiz (8 questions, 7 to pass), the Build gate, the symbol slides, the glossary symbols and the mini-Build demos. Needs Chrome (set `CHROME=/path` if not at `/usr/bin/google-chrome`) and `playwright-core`; see the top of `tests/verify.cjs`. |
 | `npm test` | Content, style, engine, rungs and tips tests together. |
 | `npm run dev` | Local dev server. |
