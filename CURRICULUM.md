@@ -15,7 +15,7 @@ Lesson 1 shipped on 2026-12-03. The series was then paused, so lesson 2 was due 
 | 2 | 2026-12-06 | Sun | Ohm's law and using a multimeter | Mini-Build | Done |
 | 3 | 2026-12-07 | Mon | Wire, AWG and wire color | Mini-Build | Done |
 | 4 | 2026-12-10 | Thu | Terminal blocks and wire numbering | Mini-Build | Done ✅ |
-| 5 | 2026-12-13 | Sun | Grounding and bonding | Mini-Build | Todo |
+| 5 | 2026-12-13 | Sun | Grounding and bonding | Mini-Build | Done ✅ |
 | 6 | 2026-12-16 | Wed | Pushbuttons, selector switches and pilot lights | Mini-Build | Todo |
 | 7 | 2026-12-19 | Sat | Relays and relay logic | Mini-Build | Todo |
 | 8 | 2026-12-22 | Tue | 24 V DC power supplies | Mini-Build | Todo |
@@ -112,18 +112,19 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 
 ## Lesson 5: Grounding and bonding
 **Date:** 2026-12-13
-**Build:** mini-Build `assign`: choose which parts get bonded and where the X2 bond goes.
-**Calculator:** none
-**Status:** Todo
+**Build:** mini-Build `assign`: bond an example panel (ground bar on bare metal, backplate jumper, door strap, motor ground wire), bond X2 of the control transformer with F1 on the X1 side, and prove the bonds with a meter.
+**Calculator:** ohms (on the fault-path slide and Quiz question 2: fault current = voltage ÷ loop resistance)
+**Status:** Done ✅
 **Learning goals:**
 - Difference between a grounded conductor and a grounding (protective) conductor.
 - How a ground fault clears; why a low-resistance path matters.
 - Bond the enclosure, backplate, door and motor; bond X2 on a control transformer.
 **Components:** ground bar, bonding jumper, star washer, door ground strap, ground lug.
-**New glossary terms:** grounded conductor, equipment grounding conductor, ground bar, bonding jumper, fault current, neutral, star washer, ground strap, continuity test (reuse continuity), earth.
+**New glossary terms:** 11 terms (no new drawing symbol): fault current, fault path, touch voltage, equipment grounding conductor (EGC), earth, ground bar, ground lug, bonding jumper, star washer, ground strap, grounded control circuit. Reused: neutral (grounded conductor), ground (PE), bonding, ground fault, continuity, control transformer, secondary.
 **Slide outline:** (1) shock basics; (2) what is a fault path; (3) ground bar; (4) bonding the backplate; (5) door and motor; (6) X2 bond; (7) testing continuity; (8) recap.
-**Standards pointers:** UL 508A Sections 14, 15, 16, 17, 24; NEC 250.4, 250.118, 250.122.
+**Standards pointers:** UL 508A Sections 14, 15, 16, 17, 24; NEC 250.4, 250.118, 250.122. (Checked against the public UL 508A table of contents: 14 grounding, general; 15 size of grounding and bonding conductors; 16 transformer and power-supply secondary grounding; 17 identification of grounding and grounded conductors; 24 bonding.)
 **Quiz focus:** trace a fault path; which parts must be bonded; what X2 bonding does.
+**Interactives:** 14 of 14 slides have a widget. New widget types: `faultloop` (fault current, box voltage and fuse speed for each fault path), `bondmap` (bond each metal part back to the ground bar) and `x2bond` (which side of the control transformer is bonded, with ground faults, Start and Stop). Logic in `src/engine/grounding.js`.
 
 ## Lesson 6: Pushbuttons, selector switches and pilot lights
 **Date:** 2026-12-16
