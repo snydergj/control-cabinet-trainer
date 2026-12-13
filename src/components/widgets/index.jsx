@@ -4,6 +4,7 @@ import Starter from './Starter.jsx';
 import { OhmTriangle, DcLoop, MeterWidget, RangePick, SpotLab, SequenceLab } from './MeterLab.jsx';
 import { GaugeLab, WireHeat, VoltRun, BendLab, StripLab, MatchLab } from './WireLab.jsx';
 import { TermStrip, WireNumbers, TorqueLab } from './TermLab.jsx';
+import { FaultLoopLab, BondMap, X2Lab } from './BondLab.jsx';
 import { Flow, AcDc, Phases, Probes, Faults, SymbolPicker, SymbolGuide, Explorer, GroundLab, XfmrLab, ShortFuse, Checklist, StopCompare, RungLabWidget } from './Concepts.jsx';
 
 // widget type -> component. The list of valid types lives in src/content/widgetTypes.js (kept in sync by a test).
@@ -14,6 +15,7 @@ export const WIDGETS = {
   triangle: OhmTriangle, dcloop: DcLoop, meter: MeterWidget, rangepick: RangePick, spot: SpotLab, sequence: SequenceLab,
   gauge: GaugeLab, wireheat: WireHeat, vrun: VoltRun, bend: BendLab, strip: StripLab, match: MatchLab,
   tstrip: TermStrip, wirenum: WireNumbers, torque: TorqueLab,
+  faultloop: FaultLoopLab, bondmap: BondMap, x2bond: X2Lab,
 };
 
 export default function Widget({ w }) {

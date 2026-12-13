@@ -9,6 +9,7 @@ import { SYMBOLS, SYMBOL_IDS } from './symbols.js';
 import { validateRungs, tagsOf } from '../engine/rungs.js';
 import { METER_EVENTS, DIAL_IDS } from '../engine/meter.js';
 import { stripMatches, jumpersFor, chainNumbers } from '../engine/terminals.js';
+import { faultLoop, BOND_PARTS, BOND_IDS } from '../engine/grounding.js';
 
 export const POWER_PARTS = ['supply', 'disconnect', 'fuses', 'contactor', 'overload', 'motor'];
 export const STARTER_CONTROLS = ['disc', 'loto', 'blow', 'coil', 'coiltoggle', 'jam', 'reset', 'swap'];
@@ -92,6 +93,23 @@ export const WIDGET_TYPES = {
       right.slice(1, -1).forEach((r) => { if (!nums.includes(r)) e.push(`wirenum numbers[] must include "${r}"`); }); return e; } },
   torque: { doc: 'Tighten a screw clamp: too loose, right, too tight. Config: target, tol, values [example torques], unit.', events: () => ['loose', 'right', 'tight'],
     validate: (w) => { const e = []; if (!(w.target > 0)) e.push('torque needs target > 0'); if (!Array.isArray(w.values) || w.values.length < 3) e.push('torque needs values[] (3+)'); return e; } },
+  // ---- lesson 5: grounding and bonding (src/components/widgets/BondLab.jsx, logic in src/engine/grounding.js) ----
+  faultloop: { doc: 'A live wire touches a metal box: pick the fault path and see the fault current (Ohm\'s law), the box voltage and whether the fuse opens. Config: paths [{id, label, ohms (null = no path)}], volts, rLine, fuseAmps, rBody (all example values).',
+    events: (w) => ['fast', 'slow', 'never', 'touch', 'shock', ...(w.paths || []).map((p) => 'path:' + p.id)],
+    validate: (w) => { const e = []; if (!Array.isArray(w.paths) || w.paths.length < 2) return ['faultloop needs paths[] (2+)'];
+      w.paths.forEach((p) => { if (!p.id || !p.label) e.push('faultloop path needs id and label'); if (p.ohms != null && !(p.ohms >= 0)) e.push(`faultloop path "${p.id}" ohms must be 0 or more, or null`); });
+      if (!e.length && w.paths.some((p) => !faultLoop({ volts: w.volts, rLine: w.rLine, rPath: p.ohms, fuseAmps: w.fuseAmps, rBody: w.rBody }).ok)) e.push('faultloop values must be positive');
+      const need = (w.challenge && w.challenge.need) || []; const outcomes = new Set(w.paths.map((p) => faultLoop({ volts: w.volts, rLine: w.rLine, rPath: p.ohms, fuseAmps: w.fuseAmps, rBody: w.rBody }).clears));
+      need.filter((n) => ['fast', 'slow', 'never'].includes(n)).forEach((n) => { if (!outcomes.has(n)) e.push(`faultloop challenge needs "${n}" but no path gives it`); });
+      if (need.includes('shock') && !outcomes.has('never')) e.push('faultloop "shock" needs a path where the fuse never opens'); return e; } },
+  bondmap: { doc: `Bond every metal part back to the ground bar; a part is grounded only when its bond is good and the part it bonds to is grounded. Config: parts (subset of ${BOND_IDS.join(', ')}), start {part: method}.`,
+    events: (w) => ['all-bonded', 'bad', ...(w.parts || []).map((p) => 'bonded:' + p)],
+    validate: (w) => { const e = []; if (!Array.isArray(w.parts) || !w.parts.length) return ['bondmap needs parts[]']; w.parts.forEach((p) => { if (!BOND_PARTS[p]) e.push(`bondmap part "${p}" unknown (known: ${BOND_IDS.join(', ')})`); });
+      Object.entries(w.start || {}).forEach(([p, m]) => { if (!BOND_PARTS[p] || !BOND_PARTS[p].methods.some((x) => x.id === m)) e.push(`bondmap start "${p}: ${m}" unknown`); }); return e; } },
+  x2bond: { doc: 'A 120 V control circuit (X1, F1, Stop, Start, K1, X2): choose which transformer side is bonded, make ground faults on wires 2 and 3, press Start and Stop. Config: bonds (subset of X2, X1, none), faults (subset of 1, 2, 3), start.',
+    events: (w) => [...(w.bonds || ['X2', 'X1', 'none']).map((b) => 'bond:' + b), 'blown', 'runaway', 'hidden', 'running', 'stopped'],
+    validate: (w) => { const e = []; (w.bonds || []).forEach((b) => { if (!['X2', 'X1', 'none'].includes(b)) e.push(`x2bond bond "${b}" unknown`); }); (w.faults || []).forEach((f) => { if (!['1', '2', '3'].includes(f)) e.push(`x2bond fault "${f}" must be wire 1, 2 or 3`); });
+      if (w.start && !(w.bonds || ['X2', 'X1', 'none']).includes(w.start)) e.push('x2bond start must be one of bonds'); return e; } },
   checklist: { doc: 'Tick-off list. Config: items[].', events: () => ['all'], validate: (w) => (Array.isArray(w.items) && w.items.length >= 2 ? [] : ['checklist needs items[] (2+)']) },
 };
 
