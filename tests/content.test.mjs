@@ -219,15 +219,19 @@ blocks.forEach((b) => {
 });
 ok(fs.existsSync(path.join(root, 'CONTENT_GUIDE.md')), 'CONTENT_GUIDE.md exists');
 // dated plan: lesson 1 shipped 2026-12-03; after a pause lesson 2 was 2026-12-06 and lesson 3 2026-12-07; after a second pause
-// the plan was re-dated so lesson 4 is 2026-12-10 and then one lesson a day to lesson 21 on 2026-12-27
-const dayOf = (n) => { const d = n === 1 ? new Date(Date.UTC(2026, 11, 3)) : n <= 3 ? new Date(Date.UTC(2026, 11, 6 + n - 2)) : new Date(Date.UTC(2026, 11, 10 + n - 4)); return d.toISOString().slice(0, 10); };
+// lesson 4 shipped 2026-12-10. From lesson 5 the plan is one lesson every 3 days (slowed so Gabe can proofread):
+// lesson 5 on 2026-12-13 (Sun) through lesson 21 on 2027-01-30 (Sat)
+const dayOf = (n) => { const d = n === 1 ? new Date(Date.UTC(2026, 11, 3)) : n <= 3 ? new Date(Date.UTC(2026, 11, 6 + n - 2)) : n === 4 ? new Date(Date.UTC(2026, 11, 10)) : new Date(Date.UTC(2026, 11, 13 + 3 * (n - 5))); return d.toISOString().slice(0, 10); };
+const weekday = (n) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(dayOf(n) + 'T00:00:00Z').getUTCDay()];
 blocks.forEach((b) => {
   const n = Number(b.match(/^(\d+):/)[1]);
   const m = b.match(/\*\*Date:\*\* (\d{4}-\d\d-\d\d)/);
   ok(m && m[1] === dayOf(n), `CURRICULUM.md lesson ${n}: Date is ${dayOf(n)} (${m && m[1]})`);
-  ok(cur.includes(`| ${n} |`) && new RegExp(`\\| ${n} \\|[^\\n]*${dayOf(n)}`).test(cur), `CURRICULUM.md plan table row for lesson ${n} on ${dayOf(n)}`);
+  ok(cur.includes(`| ${n} |`) && new RegExp(`\\| ${n} \\| ${dayOf(n)} \\| ${weekday(n)} \\|`).test(cur), `CURRICULUM.md plan table row for lesson ${n} on ${weekday(n)} ${dayOf(n)}`);
 });
-ok(dayOf(21) === '2026-12-27' && dayOf(4) === '2026-12-10' && dayOf(3) === '2026-12-07' && dayOf(2) === '2026-12-06' && dayOf(1) === '2026-12-03', 'plan runs lesson 1 on Dec 3, lessons 2-3 on Dec 6-7, then lesson 4 on Dec 10 to lesson 21 on Dec 27');
+ok(dayOf(21) === '2027-01-30' && dayOf(5) === '2026-12-13' && dayOf(6) === '2026-12-16' && dayOf(4) === '2026-12-10' && dayOf(3) === '2026-12-07' && dayOf(2) === '2026-12-06' && dayOf(1) === '2026-12-03', 'plan runs lesson 1 on Dec 3, lessons 2-3 on Dec 6-7, lesson 4 on Dec 10, then every 3 days from lesson 5 on Dec 13 to lesson 21 on Jan 30, 2027');
+ok(weekday(5) === 'Sun' && weekday(12) === 'Sun' && weekday(21) === 'Sat', 'plan weekdays: lesson 5 Sunday, lesson 12 Sunday, lesson 21 Saturday');
+ok(/## Dated plan \(one lesson every 3 days\)/.test(cur), 'CURRICULUM.md says one lesson every 3 days');
 const guide = fs.readFileSync(path.join(root, 'CONTENT_GUIDE.md'), 'utf8');
 for (const k of ['LESSON_FORMAT.md', '8 questions', 'pass mark of 7', 'recap', 'widget', 'ladder-logic-trainer', 'Cabinet Lab', 'Quiz', 'Build', 'mini-Build', 'symbols.js', 'shared circuit playground', 'calculator', 'Report an issue', 'seeAlso', 'section number']) ok(guide.includes(k), `CONTENT_GUIDE.md mentions "${k}"`);
 // the quiz step is called Quiz (style guide v1.1): never Check, never Test
