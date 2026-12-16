@@ -1,0 +1,18 @@
+/* ---- lesson 6 widgets: operator bench, contact-block stack, pilot lights ---- */
+.g6-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.g6-op{width:132px;height:99px;flex:none}
+.g6-plate{fill:#2b3446;stroke:#8796b2;stroke-width:1.5}
+.g6-head{stroke:#e6edf7;stroke-width:2;fill:#1d2535}.g6-head.r{fill:#ff4d5e;stroke:#ffd0d5}.g6-head.g{fill:#25c26a}.g6-head.y{fill:#facc15}.g6-head.k{fill:#1d2535}.g6-head.down{filter:brightness(.8)}
+.g6-ptr{stroke:#e6edf7;stroke-width:3;stroke-linecap:round}.g6-lbl{font-size:9px;fill:#cdd8ea}
+.g6-blocks{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.g6-blocks li{display:flex;gap:10px;align-items:center;font-size:12.5px;flex-wrap:wrap}
+.g6-bk{font:700 12px var(--mono);min-width:64px;color:var(--cyan)}
+.g6-bw{width:90px;height:20px;overflow:visible}.g6-bw path{stroke:#3a4a68;stroke-width:3;fill:none}.g6-bw path.on{stroke:var(--green)}.g6-bw path.sw{stroke:#cdd8ea}
+.g6-lamps{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.g6-lamps li{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.g6-lamp{width:26px;height:26px;border-radius:50%;border:2px solid #6b7a99;background:#1d2535;flex:none}
+.g6-lamp.green.on{background:var(--green);box-shadow:0 0 12px var(--green)}
+.g6-lamp.red.on{background:#ff4d5e;box-shadow:0 0 12px #ff4d5e}
+.g6-lamp.yellow.on{background:#facc15;box-shadow:0 0 12px #facc15}
+.g6-lamp.blue.on{background:#4f7cff;box-shadow:0 0 12px #4f7cff}
+.g6-lamp.white.on{background:#f4f7ff;box-shadow:0 0 12px #f4f7ff}
