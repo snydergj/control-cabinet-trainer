@@ -10,6 +10,7 @@ import { validateRungs, tagsOf } from '../engine/rungs.js';
 import { METER_EVENTS, DIAL_IDS } from '../engine/meter.js';
 import { stripMatches, jumpersFor, chainNumbers } from '../engine/terminals.js';
 import { faultLoop, BOND_PARTS, BOND_IDS } from '../engine/grounding.js';
+import { OPERATORS, OPERATOR_IDS, isMomentary, LAMP_SOURCES, LAMP_COLORS, blocksFor } from '../engine/operators.js';
 
 export const POWER_PARTS = ['supply', 'disconnect', 'fuses', 'contactor', 'overload', 'motor'];
 export const STARTER_CONTROLS = ['disc', 'loto', 'blow', 'coil', 'coiltoggle', 'jam', 'reset', 'swap'];
@@ -110,6 +111,28 @@ export const WIDGET_TYPES = {
     events: (w) => [...(w.bonds || ['X2', 'X1', 'none']).map((b) => 'bond:' + b), 'blown', 'runaway', 'hidden', 'running', 'stopped'],
     validate: (w) => { const e = []; (w.bonds || []).forEach((b) => { if (!['X2', 'X1', 'none'].includes(b)) e.push(`x2bond bond "${b}" unknown`); }); (w.faults || []).forEach((f) => { if (!['1', '2', '3'].includes(f)) e.push(`x2bond fault "${f}" must be wire 1, 2 or 3`); });
       if (w.start && !(w.bonds || ['X2', 'X1', 'none']).includes(w.start)) e.push('x2bond start must be one of bonds'); return e; } },
+  // ---- lesson 6: pushbuttons, selector switches and pilot lights (src/components/widgets/StationLab.jsx, logic in src/engine/operators.js) ----
+  opbench: { doc: 'Press, hold, twist or turn an operator and watch its contact blocks. Config: ops (list of operator ids from src/engine/operators.js), blocks (optional {opId: [{kind, at, label}]}), colors (optional {opId: k|r|g|y}).',
+    events: (w) => ['used', 'returned', 'stayed', 'released', ...(w.ops || []).flatMap((o) => ['used:' + o, 'returned:' + o, 'stayed:' + o, 'released:' + o])],
+    validate: (w) => { if (!Array.isArray(w.ops) || !w.ops.length) return ['opbench needs ops[]'];
+      const e = []; w.ops.forEach((o) => { if (!OPERATOR_IDS.includes(o)) e.push(`opbench operator "${o}" unknown (known: ${OPERATOR_IDS.join(', ')})`); else if (!blocksFor(o, w.blocks)) e.push(`opbench operator "${o}" has no contact blocks`); });
+      (w.challenge && w.challenge.need || []).forEach((n) => { const m = /^(returned|stayed|released):(\w+)$/.exec(n); if (!m) return; const o = OPERATORS[m[2]]; if (!o) return;
+        if (m[1] === 'returned' && !(isMomentary(m[2]))) e.push(`opbench challenge "${n}": ${m[2]} does not spring back`);
+        if (m[1] === 'stayed' && isMomentary(m[2]) && o.kind !== 'springsel' && o.kind !== 'push') e.push(`opbench challenge "${n}" cannot happen`);
+        if (m[1] === 'stayed' && isMomentary(m[2])) e.push(`opbench challenge "${n}": ${m[2]} springs back, it does not stay`);
+        if (m[1] === 'released' && o.kind !== 'latching') e.push(`opbench challenge "${n}": only a latching operator is twisted to release`); });
+      return e; } },
+  blockstack: { doc: 'Stack NO and NC contact blocks behind one operator and press it. Config: op (default flush), max (default 4), start (list of NO/NC), goal ({NO: n, NC: n}), goalText.',
+    events: () => ['add:NO', 'add:NC', 'removed', 'pressed', 'goal'],
+    validate: (w) => { const e = []; if (w.op && !OPERATOR_IDS.includes(w.op)) e.push(`blockstack operator "${w.op}" unknown`); if (w.op && ['selector2', 'selector3', 'springsel'].includes(w.op)) e.push('blockstack needs a push operator');
+      (w.start || []).forEach((k) => { if (!['NO', 'NC'].includes(k)) e.push(`blockstack start "${k}" must be NO or NC`); });
+      const g = w.goal || { NO: 1, NC: 1 }; if ((g.NO || 0) + (g.NC || 0) > (w.max || 4)) e.push('blockstack goal needs more blocks than max'); return e; } },
+  pilotbench: { doc: 'Pilot lights wired to different sources. Config: lamps [{id, desig, label, color, source}] (source: power, run, stopped, fault), controls (subset of run, trip, ptt, burn), start ({power, run, tripped}).',
+    events: (w) => ['run', 'stop', 'tripped', 'ptt', 'ptt-lit', 'burnt', 'found-bulb', ...(w.lamps || []).map((l) => 'lit:' + l.id)],
+    validate: (w) => { if (!Array.isArray(w.lamps) || !w.lamps.length) return ['pilotbench needs lamps[]']; const e = [];
+      w.lamps.forEach((l) => { if (!l.id || !l.label || !l.desig) e.push('pilotbench lamp needs id, desig and label'); if (!LAMP_SOURCES[l.source]) e.push(`pilotbench lamp "${l.id}" source "${l.source}" unknown`); if (!LAMP_COLORS.includes(l.color)) e.push(`pilotbench lamp "${l.id}" colour "${l.color}" unknown`);
+        if (l.color === 'red' && !['fault', 'stopped'].includes(l.source)) e.push(`pilotbench lamp "${l.id}": red is for stop or fault only`); });
+      return e; } },
   checklist: { doc: 'Tick-off list. Config: items[].', events: () => ['all'], validate: (w) => (Array.isArray(w.items) && w.items.length >= 2 ? [] : ['checklist needs items[] (2+)']) },
 };
 
