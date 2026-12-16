@@ -16,7 +16,7 @@ Lesson 1 shipped on 2026-12-03. The series was then paused, so lesson 2 was due 
 | 3 | 2026-12-07 | Mon | Wire, AWG and wire color | Mini-Build | Done |
 | 4 | 2026-12-10 | Thu | Terminal blocks and wire numbering | Mini-Build | Done ✅ |
 | 5 | 2026-12-13 | Sun | Grounding and bonding | Mini-Build | Done ✅ |
-| 6 | 2026-12-16 | Wed | Pushbuttons, selector switches and pilot lights | Mini-Build | Todo |
+| 6 | 2026-12-16 | Wed | Pushbuttons, selector switches and pilot lights | Mini-Build | Done ✅ |
 | 7 | 2026-12-19 | Sat | Relays and relay logic | Mini-Build | Todo |
 | 8 | 2026-12-22 | Tue | 24 V DC power supplies | Mini-Build | Todo |
 | 9 | 2026-12-25 | Fri | PLC inputs | Mini-Build | Todo |
@@ -130,16 +130,18 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Date:** 2026-12-16
 **Build:** mini-Build `assign`: wire a Start/Stop station with the right contact types.
 **Calculator:** none
-**Status:** Todo
+**Status:** Done
 **Learning goals:**
 - Operator vs contact block; NO and NC blocks stacked behind one button.
 - Momentary vs maintained; common colors and what they mean.
 - Pilot lights and how they are wired.
 **Components:** 22 mm pushbutton, selector switch, contact block, pilot light, legend plate.
-**New glossary terms:** operator, contact block, momentary, maintained, selector switch, pilot light, legend plate, 22 mm, indicator color code, latching.
+**New glossary terms:** operator, contact block, maintained, selector switch, spring return, detent, Hand-Off-Auto (HOA), legend plate, 22 mm, indicator color code, push-to-test, lens. (Momentary, pilot light and latching reuse the shared ids `momentary`, `lamp` and `latch`.)
 **Slide outline:** (1) operators; (2) contact blocks; (3) momentary vs maintained; (4) selector switch; (5) pilot light; (6) color meanings; (7) recap.
 **Standards pointers:** none confirmed. Omit refs unless verified.
 **Quiz focus:** pick the right operator, color choices, NO/NC blocks.
+**Interactives:** 17 of 17 slides have a widget. New widget types: `opbench` (press, hold, twist or turn an operator and watch its contact blocks), `blockstack` (stack NO and NC blocks behind one operator) and `pilotbench` (what each pilot light is wired to, push-to-test, a burnt bulb). New symbol: SELECTOR. Logic in `src/engine/operators.js`.
+**Verify:** no UL 508A or NEC section numbers were cited because none for operator devices are pre-approved. IEC 60204-1 and NFPA 79 are named for the color code only, with no numbers.
 
 ## Lesson 7: Relays and relay logic
 **Date:** 2026-12-19

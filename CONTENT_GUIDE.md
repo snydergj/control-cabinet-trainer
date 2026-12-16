@@ -287,6 +287,9 @@ The slide shows it on the right under a green **TRY IT** badge. All text in a wi
 | `faultloop` | a live wire touches a metal box: pick the fault path and read the fault current (Ohm's law), the box voltage and whether the fuse opens fast, slowly or never; hold to touch the box. Uses `faultLoop` in `src/engine/grounding.js` (lesson 5) | `paths: [{id,label,ohms (null = none)}]`, `volts`, `rLine`, `fuseAmps`, `rBody` (example values) | `fast slow never touch shock path:ID` |
 | `bondmap` | bond each metal part back to the ground bar; a part counts only when its own bond is good and the part it bonds to is grounded. Uses `bondState` (lesson 5) | `parts` (subset of backplate, rail, enclosure, door, motor), `start: {part: method}` | `all-bonded bad bonded:PART` |
 | `x2bond` | a 120 V control circuit fed from X1/X2: choose which side is bonded, rub wire 2 or 3 against grounded metal, press Start and Stop. Uses `controlState` (lesson 5) | `bonds` (subset of X2, X1, none), `faults` (subset of 1, 2, 3), `start` | `bond:X2 bond:X1 bond:none blown runaway hidden running stopped` |
+| `opbench` | press, hold, twist or turn an operator (flush, extended, mushroom, emergency stop, selectors) and watch its contact blocks open and close. Uses `src/engine/operators.js` (lesson 6) | `ops` (operator ids), `blocks` (optional per-operator blocks), `colors` | `used returned stayed released` and `used:ID returned:ID stayed:ID released:ID` |
+| `blockstack` | add NO and NC contact blocks behind one operator and press it; one press flips every block (lesson 6) | `op`, `max`, `start`, `goal`, `goalText` | `add:NO add:NC removed pressed goal` |
+| `pilotbench` | pilot lights wired to power, the contactor or the overload; start the motor, trip the overload, push-to-test, burn out a bulb. Uses `lampLit` (lesson 6) | `lamps: [{id,desig,label,color,source}]`, `controls`, `start` | `run stop tripped ptt ptt-lit burnt found-bulb lit:ID` |
 
 ### The `rungs` widget (use this one most; it needs no React)
 
@@ -402,7 +405,8 @@ Run from the project root (`app/`):
 | `npm run build` | Production build into `dist/`. |
 | `npm run test:terminals` | Terminal strip nodes, node-based wire numbers and torque judging (lesson 4), and that lesson 4's widgets and Build agree with them. |
 | `npm run test:grounding` | Fault-loop maths, the bond map and the control-transformer bond model (lesson 5), and that lesson 5's widgets and Build agree with them. |
-| `npm run test:e2e:lab2`, `test:e2e:lab3`, `test:e2e:lab4`, `test:e2e:lab5` | Headless Chrome run for one lesson: every widget clicked to its challenge, glossary deep links, the Quiz and the mini-Build. Run after `npm run build`. |
+| `npm run test:operators` | Operators, contact blocks, pilot lights, the colour code and the Start/Stop station (lesson 6), and that lesson 6's widgets and Build agree with them. |
+| `npm run test:e2e:lab2`, `test:e2e:lab3`, `test:e2e:lab4`, `test:e2e:lab5`, `test:e2e:lab6` | Headless Chrome run for one lesson: every widget clicked to its challenge, glossary deep links, the Quiz and the mini-Build. Run after `npm run build`. |
 | `npm run test:e2e` | Headless Chrome run: no console errors, slide navigation, every widget clicked through until its challenge is done, glossary popover and deep links, the Quiz (8 questions, 7 to pass), the Build gate, the symbol slides, the glossary symbols and the mini-Build demos. Needs Chrome (set `CHROME=/path` if not at `/usr/bin/google-chrome`) and `playwright-core`; see the top of `tests/verify.cjs`. |
 | `npm test` | Content, style, engine, rungs and tips tests together. |
 | `npm run dev` | Local dev server. |
