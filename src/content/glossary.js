@@ -152,6 +152,19 @@ const BASE = [
   E('star-washer', 'star washer', null, 'A washer with sharp teeth around its edge. When the nut is tightened, the teeth bite through paint or a thin coating into bare metal.', 'Makes a reliable metal-to-metal bond where a ground screw meets a painted part.', ['ground-lug', 'bonding']),
   E('ground-strap', 'ground strap', null, 'A flexible braided strap or wire with a lug at each end, fixed from a door to the enclosure body.', 'Bonds a door that moves, because hinges are not a reliable bond.', ['bonding-jumper', 'enclosure']),
   E('grounded-control-circuit', 'grounded control circuit', null, 'A control circuit with one side of its supply bonded to ground: on a control transformer that is X2, the side that goes straight to the coils. The fuse and the switches go on the other side, X1.', 'Makes a ground fault blow the control fuse and stop the machine, instead of starting it by itself.', ['control-transformer', 'secondary', 'ground-fault']),
+  // ---- lesson 6: pushbuttons, selector switches and pilot lights ----
+  E('operator', 'operator', null, 'The part of a button or switch that your hand touches: the button cap, the knob or the mushroom head. It only moves. The switching is done by the contact blocks behind it.', 'Choosing the operator decides how the device feels and looks: a flush button, a big mushroom head, a knob.', ['contact-block', 'pb', 'selector-switch']),
+  E('contact-block', 'contact block', null, 'A small switch module that clips behind an operator. Each block holds one set of contacts, either normally open (NO) or normally closed (NC).', 'Lets one button switch several circuits at once. You stack NO and NC blocks to get the contacts you need.', ['operator', 'no', 'nc', 'contact']),
+  E('maintained', 'maintained', null, 'A switch that stays where you put it after you let go. A knob selector is maintained. The opposite of momentary.', 'Used where a machine must stay in a chosen mode, such as Hand, Off or Auto.', ['momentary', 'selector-switch', 'latch']),
+  E('selector-switch', 'selector switch', null, 'A knob you turn to choose one of two or more positions. Most stay where you leave them. Its symbol is a contact with a dashed stem and a small knob.', 'Picks a mode, such as On and Off, or Hand, Off and Auto.', ['operator', 'maintained', 'hoa', 'contact-block']),
+  E('spring-return', 'spring return', null, 'A spring inside the operator that pushes it back to its rest position when you let go. All momentary buttons are spring return.', 'Makes a Start button act only while you hold it, and lets a selector snap back to its centre position.', ['momentary', 'operator', 'maintained']),
+  E('detent', 'detent', null, 'A small notch and catch inside a knob switch that holds it in each position, so you feel a click as it turns.', 'Keeps a maintained selector firmly in its chosen position.', ['selector-switch', 'maintained']),
+  E('hoa', 'Hand-Off-Auto', 'HOA', 'A three-position selector. Hand runs the machine by hand, Off stops it, and Auto lets the automatic controls run it.', 'Common on pumps and fans so a technician can take manual control.', ['selector-switch', 'maintained', 'operator']),
+  E('legend-plate', 'legend plate', null, 'A small label plate that clips under a button, switch or light and tells the user what it does, such as START or E-STOP.', 'Makes sure nobody has to guess what a control does. The plate text should match the drawing.', ['operator', 'lamp', 'enclosure']),
+  E('mm-22', '22 mm', null, 'The most common size of panel-mounted button, switch and lamp. Each fits a round hole of about 22 mm (a little under one inch) in the door.', 'Parts from different makers in this size fit the same hole, so you can mix button, selector and lamp on one door.', ['operator', 'legend-plate', 'enclosure']),
+  E('indicator-color-code', 'indicator color code', null, 'Common practice for what each lamp or button color means: red for stop or fault, yellow for caution, green for running or safe, blue for action needed, white for neutral status.', 'Lets anyone read a panel at a glance. Always check the site standard, because some machines use their own rules.', ['lamp', 'operator', 'e-stop']),
+  E('push-to-test', 'push-to-test', null, 'A lamp whose lens you press to light the bulb directly from the supply. It proves the bulb and lens are working.', 'Tells you a dark lamp means "off" and not "burnt out".', ['lamp', 'lens']),
+  E('lens', 'lens', null, 'The colored cover on a pilot light or button. The lens color is what the user sees, and it matches the indicator color code.', 'Sets the color of a lamp. A lamp with a burnt bulb looks dark whatever its lens color.', ['lamp', 'indicator-color-code', 'push-to-test']),
 ];
 
 // Merge in the wording shared with the Ladder Logic course. Entries whose id exists there get:
@@ -167,7 +180,7 @@ export const SYMBOL_FOR = {
   'no-contact': 'CONTACT_NO', 'nc-contact': 'CONTACT_NC', coil: 'COIL', 'pb-no': 'PB_NO', 'pb-nc': 'PB_NC', fuse: 'FUSE', ol: 'OVERLOAD', motor: 'MOTOR',
   disconnect: 'DISCONNECT', contactor: 'CONTACTOR_POLES', 'control-transformer': 'TRANSFORMER', ground: 'GROUND', 'e-stop': 'ESTOP', lamp: 'LAMP',
   no: 'PB_NO', nc: 'PB_NC', resistor: 'RESISTOR', battery: 'DC_SOURCE', pb: 'PB_NO', contact: 'CONTACT_NO', 'auxiliary-contact': 'CONTACT_NO', pole: 'CONTACT_NO',
-  'terminal-block': 'TERMINAL', 'ground-terminal-block': 'GROUND',
+  'terminal-block': 'TERMINAL', 'selector-switch': 'SELECTOR', 'ground-terminal-block': 'GROUND',
 };
 export const GLOSSARY = BASE.map((g) => {
   const s = LADDER_SHARED[g.id];
