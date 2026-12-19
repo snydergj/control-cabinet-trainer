@@ -17,7 +17,7 @@ Lesson 1 shipped on 2026-12-03. The series was then paused, so lesson 2 was due 
 | 4 | 2026-12-10 | Thu | Terminal blocks and wire numbering | Mini-Build | Done ✅ |
 | 5 | 2026-12-13 | Sun | Grounding and bonding | Mini-Build | Done ✅ |
 | 6 | 2026-12-16 | Wed | Pushbuttons, selector switches and pilot lights | Mini-Build | Done ✅ |
-| 7 | 2026-12-19 | Sat | Relays and relay logic | Mini-Build | Todo |
+| 7 | 2026-12-19 | Sat | Relays and relay logic | Mini-Build | Done ✅ |
 | 8 | 2026-12-22 | Tue | 24 V DC power supplies | Mini-Build | Todo |
 | 9 | 2026-12-25 | Fri | PLC inputs | Mini-Build | Todo |
 | 10 | 2026-12-28 | Mon | PLC outputs | Mini-Build | Todo |
@@ -147,7 +147,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Date:** 2026-12-19
 **Build:** mini-Build `relay`: build a relay circuit that turns a lamp on and holds it.
 **Calculator:** none
-**Status:** Todo
+**Status:** Done
 **Learning goals:**
 - How a control relay works; coil vs contacts; Form A/B/C contacts.
 - Build AND, OR and NOT with contacts; seal-in with a relay.

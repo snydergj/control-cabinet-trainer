@@ -14,7 +14,7 @@ function RelayPlayground({ build, answers }) {
     <div className="rlab mb-play">
       <RungDrawing rungs={rungs} solved={rb.solved} devices={t.devices} />
       <RungDevices devices={t.devices} rb={rb} />
-      <div className="wouts"><OutputIcon out={{ coil: t.coil, label: t.label || 'Motor', show: 'motor', onText: 'RUNNING', offText: 'STOPPED' }} on={!!rb.solved.coils[t.coil]} /></div>
+      <div className="wouts"><OutputIcon out={{ coil: t.coil, label: t.label || 'Motor', show: t.show || 'motor', onText: t.onText || 'RUNNING', offText: t.offText || 'STOPPED' }} on={!!rb.solved.coils[t.coil]} /></div>
     </div>
   );
 }

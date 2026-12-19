@@ -11,6 +11,7 @@ import { METER_EVENTS, DIAL_IDS } from '../engine/meter.js';
 import { stripMatches, jumpersFor, chainNumbers } from '../engine/terminals.js';
 import { faultLoop, BOND_PARTS, BOND_IDS } from '../engine/grounding.js';
 import { OPERATORS, OPERATOR_IDS, isMomentary, LAMP_SOURCES, LAMP_COLORS, blocksFor } from '../engine/operators.js';
+import { CONTACT_FORMS, SOCKET_PAIRS, SUPPRESSOR_PARTS } from '../engine/relays.js';
 
 export const POWER_PARTS = ['supply', 'disconnect', 'fuses', 'contactor', 'overload', 'motor'];
 export const STARTER_CONTROLS = ['disc', 'loto', 'blow', 'coil', 'coiltoggle', 'jam', 'reset', 'swap'];
@@ -133,6 +134,32 @@ export const WIDGET_TYPES = {
       w.lamps.forEach((l) => { if (!l.id || !l.label || !l.desig) e.push('pilotbench lamp needs id, desig and label'); if (!LAMP_SOURCES[l.source]) e.push(`pilotbench lamp "${l.id}" source "${l.source}" unknown`); if (!LAMP_COLORS.includes(l.color)) e.push(`pilotbench lamp "${l.id}" colour "${l.color}" unknown`);
         if (l.color === 'red' && !['fault', 'stopped'].includes(l.source)) e.push(`pilotbench lamp "${l.id}": red is for stop or fault only`); });
       return e; } },
+  relaybench: { doc: 'Control relay coil and contacts (single, forms A/B/C, DPDT, or latching). Config: mode, form?, loads?.',
+    events: () => ['energize', 'deenergize', 'switched', 'form-A', 'form-B', 'form-C', 'set', 'reset', 'power-off', 'held-after-loss'],
+    validate: (w) => {
+      const e = [];
+      if (w.mode && !['single', 'forms', 'dpdt', 'latch'].includes(w.mode)) e.push(`relaybench mode "${w.mode}" unknown`);
+      if (w.form && !CONTACT_FORMS[w.form]) e.push(`relaybench form "${w.form}" unknown`);
+      return e;
+    } },
+  socketmap: { doc: 'DIN-rail relay socket terminal continuity and isolation tester. Config: pairs?.',
+    events: () => ['coil-on', 'coil-off', 'check-com-nc', 'check-com-no', 'check-isolated', 'check-coil'],
+    validate: (w) => {
+      if (!w.pairs) return [];
+      if (!Array.isArray(w.pairs) || !w.pairs.length) return ['socketmap pairs must be a non-empty array'];
+      return w.pairs.filter((p) => !SOCKET_PAIRS[p]).map((p) => `socketmap unknown pair "${p}"`);
+    } },
+  suppressor: { doc: 'Inductive kick and surge suppressor bench (DC flyback diode or AC RC snubber). Config: supply, parts?.',
+    events: (w) => ['energize', 'spike', 'suppressed', 'short', ...(w.parts || ['none', 'diode', 'diode-rev', 'rc']).map((p) => 'pick-' + p)],
+    validate: (w) => {
+      const e = [];
+      if (w.supply && !['dc', 'ac'].includes(w.supply)) e.push(`suppressor supply "${w.supply}" unknown`);
+      if (w.parts) {
+        if (!Array.isArray(w.parts) || !w.parts.length) e.push('suppressor parts must be a non-empty array');
+        else w.parts.forEach((p) => { if (!SUPPRESSOR_PARTS[p]) e.push(`suppressor unknown part "${p}"`); });
+      }
+      return e;
+    } },
   checklist: { doc: 'Tick-off list. Config: items[].', events: () => ['all'], validate: (w) => (Array.isArray(w.items) && w.items.length >= 2 ? [] : ['checklist needs items[] (2+)']) },
 };
 

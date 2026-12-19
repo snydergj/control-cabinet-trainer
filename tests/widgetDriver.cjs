@@ -17,14 +17,24 @@ async function setRange(loc, v) {
 async function exerciseRungs(page, root, passes = 2) {
   const devs = root.locator('.wdev');
   const n = await devs.count();
-  const pressAll = async () => {
-    for (let i = 0; i < n; i++) {
+  const pressAll = async (rev = false) => {
+    const idxs = Array.from({ length: n }, (_, k) => (rev ? n - 1 - k : k));
+    for (const i of idxs) {
       const btn = devs.nth(i).locator('[data-act^="dev-"]');
       if ((await btn.getAttribute('class')).includes('hold')) await hold(page, btn);
-      else { await btn.click(); await wait(150); await btn.click(); await wait(150); }
+      else {
+        await btn.click(); await wait(120);
+        // hold any pushbuttons while this switch is toggled on (covers AND logic)
+        for (let j = 0; j < n; j++) {
+          if (j === i) continue;
+          const ob = devs.nth(j).locator('[data-act^="dev-"]');
+          if ((await ob.getAttribute('class')).includes('hold')) await hold(page, ob, 180);
+        }
+        await btn.click(); await wait(120);
+      }
     }
   };
-  for (let p = 0; p < passes; p++) await pressAll();
+  for (let p = 0; p < passes; p++) await pressAll(p > 0);
   for (let i = 0; i < n; i++) {
     const cut = devs.nth(i).locator('[data-act^="cut-"]');
     if (await cut.count()) { await cut.click(); await wait(150); await pressAll(); await cut.click(); await wait(150); }
@@ -74,8 +84,36 @@ const DRIVERS = {
   ground: async (page, root) => { const q = (a) => root.locator(`[data-act="${a}"]`); await q('fault').click(); await hold(page, q('touch')); await q('fault').click(); await q('ground').click(); await q('fault').click(); await hold(page, q('touch')); },
   transformer: async (page, root) => { await root.locator('[data-act="taps-240"]').click(); await root.locator('[data-act="taps-480"]').click(); },
   shortfuse: async (page, root) => { const q = (a) => root.locator(`[data-act="${a}"]`); await q('short').click(); await q('short').click(); await q('fuse').click(); await q('short').click(); },
+  relaybench: async (page, root, w) => {
+    const mode = w.mode || 'single';
+    if (mode === 'forms') {
+      for (const f of ['A', 'B', 'C']) { await root.locator(`[data-act="form-${f}"]`).click(); await wait(60); }
+      await root.locator('[data-act="coil"]').click();
+      return;
+    }
+    if (mode === 'latch') {
+      await root.locator('[data-act="set"]').click(); await wait(60);
+      await root.locator('[data-act="power"]').click(); await wait(60);
+      return;
+    }
+    await root.locator('[data-act="coil"]').click(); await wait(60);
+    await root.locator('[data-act="coil"]').click();
+  },
+  socketmap: async (page, root) => {
+    for (const id of ['11-12', '11-14', 'A1-11']) { await root.locator(`[data-act="pair-${id}"]`).click(); await wait(50); }
+    await root.locator('[data-act="coil"]').click();
+  },
+  suppressor: async (page, root, w) => {
+    const good = (w.supply || 'dc') === 'dc' ? 'diode' : 'rc';
+    await root.locator('[data-act="part-none"]').click(); await wait(40);
+    await root.locator('[data-act="switch"]').click(); await wait(40);
+    await root.locator('[data-act="switch"]').click(); await wait(40);
+    await root.locator(`[data-act="part-${good}"]`).click(); await wait(40);
+    await root.locator('[data-act="switch"]').click(); await wait(40);
+    await root.locator('[data-act="switch"]').click();
+  },
   checklist: async (page, root, w) => { for (let i = 0; i < w.items.length; i++) await root.locator(`[data-act="item-${i}"]`).check(); },
-  rungs: async (page, root) => exerciseRungs(page, root),
+  rungs: async (page, root, w) => exerciseRungs(page, root, w && w.rungs && w.rungs.length > 1 ? 3 : 2),
   stopcmp: async (page, root) => exerciseRungs(page, root),
   powerpath,
   starter: powerpath,

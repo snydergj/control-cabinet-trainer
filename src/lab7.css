@@ -1,0 +1,24 @@
+/* Lesson 7: Relays and relay logic widgets */
+.g7{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;max-width:100%}
+.g7-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;min-width:0}
+.g7-box{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.g7-box.on{border-color:var(--green);box-shadow:0 0 0 1px rgba(37,224,124,.2)}
+.g7-box.warn{border-color:var(--amber)}
+.g7-box.bad{border-color:var(--red)}
+.g7-svg{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+.g7-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:12px;font-family:var(--mono);border:1px solid var(--line);background:var(--panel);max-width:100%;white-space:normal}
+.g7-pill.on{border-color:var(--green);color:var(--green)}
+.g7-pill.amber{border-color:var(--amber);color:var(--amber)}
+.g7-pill.bad{border-color:var(--red);color:var(--red)}
+.g7-pairs{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}
+.g7 .wbtn{max-width:100%;white-space:normal;text-align:left}
+.g7-meter{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#0a101d;border:1px solid var(--line);min-width:0;max-width:100%}
+.g7-meter > div{min-width:0;max-width:100%}
+.g7-meter .read{font-family:var(--mono);font-size:16px;font-weight:700}
+.g7-meter.closed .read{color:var(--green)}
+.g7-meter.open .read{color:var(--cyan)}
+.g7-barwrap{height:18px;background:#0a101d;border:1px solid var(--line);border-radius:999px;overflow:hidden;max-width:100%}
+.g7-bar{height:100%;transition:width .25s ease}
+.g7-bar.safe{background:var(--green)}
+.g7-bar.danger{background:var(--red)}
+.g7-bar.short{background:var(--amber)}

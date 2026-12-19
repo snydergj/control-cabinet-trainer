@@ -21,6 +21,11 @@ export const SYMBOLS = {
   CONTACT_NO: { shape: 'no-contact', name: 'NO contact', short: 'Normally open contact', designation: 'K or S', kind: 'control', core: true, term: 'no-contact',
     meaning: 'A pair of contact points that are OPEN when nothing is happening. When the device is pressed or energized they close and let current through.',
     look: 'Two short parallel bars with a gap between them, and nothing slanting across.' },
+  CONTACT_C: {
+    id: 'CONTACT_C', shape: 'form-c', name: 'Form C (SPDT) contact', designation: 'K', term: 'form-c',
+    meaning: 'One common (COM) terminal that connects to NC at rest and switches to NO when the coil is energized.',
+    look: 'One moving blade pivoted at COM, touching the NC dot at rest with the NO dot beside it.',
+  },
   CONTACT_NC: { shape: 'nc-contact', name: 'NC contact', short: 'Normally closed contact', designation: 'K or S', kind: 'control', core: true, term: 'nc-contact',
     meaning: 'A pair of contact points that are CLOSED at rest. When the device is pressed or energized they open and stop the current.',
     look: 'The same two bars as the NO contact, with a slanted line cutting across them.' },

@@ -406,7 +406,8 @@ Run from the project root (`app/`):
 | `npm run test:terminals` | Terminal strip nodes, node-based wire numbers and torque judging (lesson 4), and that lesson 4's widgets and Build agree with them. |
 | `npm run test:grounding` | Fault-loop maths, the bond map and the control-transformer bond model (lesson 5), and that lesson 5's widgets and Build agree with them. |
 | `npm run test:operators` | Operators, contact blocks, pilot lights, the colour code and the Start/Stop station (lesson 6), and that lesson 6's widgets and Build agree with them. |
-| `npm run test:e2e:lab2`, `test:e2e:lab3`, `test:e2e:lab4`, `test:e2e:lab5`, `test:e2e:lab6` | Headless Chrome run for one lesson: every widget clicked to its challenge, glossary deep links, the Quiz and the mini-Build. Run after `npm run build`. |
+| `npm run test:relays` | Control relays, Form A/B/C contacts, DIN-rail sockets, DC/AC surge suppression and relay logic (lesson 7), and that lesson 7's widgets and Build agree with them. |
+| `npm run test:e2e:lab2`, `test:e2e:lab3`, `test:e2e:lab4`, `test:e2e:lab5`, `test:e2e:lab6`, `test:e2e:lab7` | Headless Chrome run for one lesson: every widget clicked to its challenge, glossary deep links, the Quiz and the mini-Build. Run after `npm run build`. |
 | `npm run test:e2e` | Headless Chrome run: no console errors, slide navigation, every widget clicked through until its challenge is done, glossary popover and deep links, the Quiz (8 questions, 7 to pass), the Build gate, the symbol slides, the glossary symbols and the mini-Build demos. Needs Chrome (set `CHROME=/path` if not at `/usr/bin/google-chrome`) and `playwright-core`; see the top of `tests/verify.cjs`. |
 | `npm test` | Content, style, engine, rungs and tips tests together. |
 | `npm run dev` | Local dev server. |
