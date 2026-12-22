@@ -112,6 +112,61 @@ const DRIVERS = {
     await root.locator('[data-act="switch"]').click(); await wait(40);
     await root.locator('[data-act="switch"]').click();
   },
+  psubench: async (page, root, w) => {
+    if (w.mode === 'label') {
+      for (const k of ['input', 'output', 'rating', 'dcok', 'vadj']) {
+        const el = root.locator('button[data-inspect="' + k + '"]');
+        if (await el.count()) { await el.click(); await wait(60); }
+      }
+    } else if (w.mode === 'limit') {
+      const sl = root.locator('[data-action="load-slider"]');
+      if (await sl.count()) { await setRange(sl, 6.5); await wait(80); }
+      const sh = root.locator('[data-action="toggle-short"]');
+      if (await sh.count()) { await sh.click(); await wait(80); await sh.click(); await wait(80); }
+    } else {
+      const btn = root.locator('[data-action="toggle-ac"]');
+      if (await btn.count()) { await btn.click(); await wait(60); await btn.click(); await wait(60); }
+      for (const st of ['ac-in', 'rectifier', 'switcher', 'regulator']) {
+        const el = root.locator('[data-stage="' + st + '"]');
+        if (await el.count()) { await el.click(); await wait(60); }
+      }
+    }
+  },
+  psusizer: async (page, root) => {
+    const sol = root.locator('[data-load="solenoid"]');
+    if (await sol.count()) { await sol.click(); await wait(80); }
+    const temp = root.locator('[data-action="temp-slider"]');
+    if (await temp.count()) { await setRange(temp, 65); await wait(80); }
+    const r10 = root.locator('[data-rating="10"]');
+    if (await r10.count()) { await r10.click(); await wait(80); }
+    const r5 = root.locator('[data-rating="5"]');
+    if (await r5.count() && !(await temp.count())) { await r5.click(); await wait(80); }
+  },
+  dcwirebench: async (page, root, w) => {
+    if (w.mode === 'breaker') {
+      const ac = root.locator('[data-breaker="ac"]');
+      const dc = root.locator('[data-breaker="dc"]');
+      const ft = root.locator('[data-action="toggle-fault"]');
+      if (await ac.count()) { await ac.click(); await wait(60); }
+      if (await ft.count()) { await ft.click(); await wait(60); await ft.click(); await wait(60); }
+      if (await dc.count()) { await dc.click(); await wait(60); }
+      if (await ft.count()) { await ft.click(); await wait(60); }
+    } else if (w.mode === 'distribute') {
+      const fb = root.locator('[data-action="fault-b1"]');
+      if (await fb.count()) { await fb.click(); await wait(60); await fb.click(); await wait(60); }
+      const z = root.locator('[data-action="toggle-0v"]');
+      if (await z.count()) { await z.click(); await wait(60); await z.click(); await wait(60); }
+      const b = root.locator('[data-action="toggle-bond"]');
+      if (await b.count()) { await b.click(); await wait(60); await b.click(); await wait(60); }
+    } else {
+      const dl = root.locator('[data-device="lamp"]');
+      if (await dl.count()) { await dl.click(); await wait(60); }
+      const sw = root.locator('[data-action="swap-polarity"]');
+      if (await sw.count()) { await sw.click(); await wait(60); }
+      const rd = root.locator('[data-device="relay-diode"]');
+      if (await rd.count()) { await rd.click(); await wait(60); }
+    }
+  },
   checklist: async (page, root, w) => { for (let i = 0; i < w.items.length; i++) await root.locator(`[data-act="item-${i}"]`).check(); },
   rungs: async (page, root, w) => exerciseRungs(page, root, w && w.rungs && w.rungs.length > 1 ? 3 : 2),
   stopcmp: async (page, root) => exerciseRungs(page, root),

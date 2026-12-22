@@ -177,6 +177,17 @@ const BASE = [
   E('not-logic', 'NOT logic', null, 'Using a normally closed contact so the output turns off whenever the input device is active, inverting the signal.', 'Stops a circuit when a button is pressed, turns off a standby lamp when a motor runs, or blocks a second coil.', ['nc', 'and-logic', 'or-logic', 'fail-safe']),
   E('surge-suppressor', 'surge suppressor', null, 'A small protective part wired across a relay coil, such as a flyback diode on DC or an RC snubber on AC, to absorb the voltage spike when the coil turns off.', 'Protects switches, relay contacts and PLC outputs from arcing and voltage-spike damage.', ['coil', 'control-relay', 'dc', 'ac', 'plc']),
   E('latching-relay', 'latching relay', null, 'A relay that locks mechanically or magnetically in its last position even after coil power is removed, staying there until a separate reset coil releases it.', 'Remembers a state through a power loss, such as a fault flag. Never use one to hold a motor running because it could restart unexpectedly.', ['control-relay', 'latch', 'seal-in', 'coil']),
+  // ---- lesson 8: 24 V DC power supplies ----
+  E('power-supply', 'power supply', 'PSU', 'A panel device (tag G) that turns incoming AC power into steady low-voltage DC power, usually 24 V DC, for controls.', 'Feeds the PLC, sensors, relays and pilot lights with safe, stable DC power.', ['dc', 'ac', 'smps', 'control-circuit']),
+  E('smps', 'switch-mode power supply', 'SMPS', 'A compact, efficient power supply that rectifies AC to DC, switches it at high frequency through a small transformer, and regulates the output.', 'The standard 24 V DC power supply mounted on DIN rail inside modern industrial panels.', ['power-supply', 'rectifier', 'din-rail']),
+  E('rectifier', 'rectifier', null, 'A diode circuit that turns alternating current (AC) into one-way direct current (DC).', 'The first internal stage of a DC power supply before filtering and regulation.', ['ac', 'dc', 'smps']),
+  E('polarity', 'polarity', null, 'Which DC wire is positive (+24 V) and which is negative (0 V). Current flows in one set direction.', 'DC devices like LEDs, sensors, PLC cards and coil diodes require the right polarity to work safely.', ['dc', 'zero-volt-common', 'power-supply']),
+  E('zero-volt-common', '0 V common', null, 'The shared negative return bus for a 24 V DC control circuit, often landed on a jumpered row of terminal blocks.', 'Gives every 24 V DC load a clean path back to the power supply minus terminal.', ['polarity', 'power-supply', 'terminal-block', 'jumper-bar']),
+  E('current-limit', 'current limit', null, 'Built-in protection inside a power supply that caps output current or drops the voltage during an overload or short circuit.', 'Protects the power supply from burning out, though branch breakers are still needed to isolate faults.', ['power-supply', 'overcurrent', 'short-circuit']),
+  E('class-2', 'Class 2 circuit', null, 'A low-voltage, energy-limited circuit (such as a 24 V DC supply limited to 100 VA) defined in NEC Article 725 to reduce shock and fire risk.', 'Simplifies wiring rules and limits available fault energy on small 24 V DC control circuits.', ['power-supply', 'nec', 'current-limit']),
+  E('dc-breaker', 'DC breaker', null, 'A circuit breaker specifically rated to interrupt direct current, using arc chutes or magnets to snuff a steady DC arc.', 'Protects individual +24 V DC branches so a fault on one circuit does not shut down the whole panel.', ['overcurrent', 'short-circuit', 'dc', 'power-supply']),
+  E('derating', 'derating', null, 'Reducing a power supply’s usable amp rating when the cabinet air gets hotter than its rated ambient temperature.', 'Prevents overheating and nuisance shutdowns in warm panels or high-altitude installations.', ['power-supply', 'load-calculation', 'enclosure']),
+  E('load-calculation', 'load calculation', null, 'Adding up the current drawn by every 24 V DC device in a panel, then adding spare margin (often 20–30%) to pick the right power supply.', 'Ensures the power supply has headroom for heat, startup surges and future devices.', ['power-supply', 'current', 'derating']),
 ];
 
 // Merge in the wording shared with the Ladder Logic course. Entries whose id exists there get:
@@ -192,7 +203,7 @@ export const SYMBOL_FOR = {
   'no-contact': 'CONTACT_NO', 'nc-contact': 'CONTACT_NC', coil: 'COIL', 'pb-no': 'PB_NO', 'pb-nc': 'PB_NC', fuse: 'FUSE', ol: 'OVERLOAD', motor: 'MOTOR',
   disconnect: 'DISCONNECT', contactor: 'CONTACTOR_POLES', 'control-transformer': 'TRANSFORMER', ground: 'GROUND', 'e-stop': 'ESTOP', lamp: 'LAMP',
   no: 'PB_NO', nc: 'PB_NC', resistor: 'RESISTOR', battery: 'DC_SOURCE', pb: 'PB_NO', contact: 'CONTACT_NO', 'auxiliary-contact': 'CONTACT_NO', pole: 'CONTACT_NO',
-  'terminal-block': 'TERMINAL', 'selector-switch': 'SELECTOR', 'ground-terminal-block': 'GROUND', 'form-c': 'CONTACT_C',
+  'terminal-block': 'TERMINAL', 'selector-switch': 'SELECTOR', 'ground-terminal-block': 'GROUND', 'form-c': 'CONTACT_C', 'power-supply': 'PSU',
 };
 export const GLOSSARY = BASE.map((g) => {
   const s = LADDER_SHARED[g.id];

@@ -18,7 +18,7 @@ Lesson 1 shipped on 2026-12-03. The series was then paused, so lesson 2 was due 
 | 5 | 2026-12-13 | Sun | Grounding and bonding | Mini-Build | Done ✅ |
 | 6 | 2026-12-16 | Wed | Pushbuttons, selector switches and pilot lights | Mini-Build | Done ✅ |
 | 7 | 2026-12-19 | Sat | Relays and relay logic | Mini-Build | Done ✅ |
-| 8 | 2026-12-22 | Tue | 24 V DC power supplies | Mini-Build | Todo |
+| 8 | 2026-12-22 | Tue | 24 V DC power supplies | Mini-Build | Done ✅ |
 | 9 | 2026-12-25 | Fri | PLC inputs | Mini-Build | Todo |
 | 10 | 2026-12-28 | Mon | PLC outputs | Mini-Build | Todo |
 | 11 | 2026-12-31 | Thu | Sensors: proximity, photoelectric, PNP and NPN | Mini-Build | Todo |
@@ -162,7 +162,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Date:** 2026-12-22
 **Build:** mini-Build `assign`: size a 24 V supply and connect it to a load.
 **Calculator:** ohms
-**Status:** Todo
+**Status:** Done
 **Learning goals:**
 - Why controls use 24 V DC; what a switch-mode supply does.
 - Read the label: input, output, current rating; size with margin.

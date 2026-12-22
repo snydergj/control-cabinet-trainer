@@ -160,6 +160,23 @@ export const WIDGET_TYPES = {
       }
       return e;
     } },
+  psubench: { doc: '24 V DC power supply bench (stages, label explorer, or current-limit/short simulator). Config: mode (stages|label|limit).',
+    events: (w) => {
+      if (w.mode === 'label') return ['inspect-input', 'inspect-output', 'inspect-rating', 'inspect-dcok', 'inspect-vadj'];
+      if (w.mode === 'limit') return ['normal', 'overload', 'short', 'clear-short'];
+      return ['ac-on', 'ac-off', 'stage-ac-in', 'stage-rectifier', 'stage-switcher', 'stage-regulator'];
+    },
+    validate: (w) => (['stages', 'label', 'limit'].includes(w.mode || 'stages') ? [] : ['psubench mode "' + w.mode + '" unknown']) },
+  psusizer: { doc: '24 V DC power supply load-calculation and temperature derating sizer. Config: showTemp?, startLoads?, startRating?, startTemp?.',
+    events: () => ['toggle-load', 'pick-psu', 'fits', 'overload', 'derate'],
+    validate: () => [] },
+  dcwirebench: { doc: '24 V DC polarity, DC breaker vs AC breaker, and +24 V / 0 V distribution bench. Config: mode (polarity|breaker|distribute).',
+    events: (w) => {
+      if (w.mode === 'breaker') return ['pick-dc', 'pick-ac', 'clear-dc', 'arc-ac', 'reset'];
+      if (w.mode === 'distribute') return ['fault-b1', 'clear-b1', '0v-open', '0v-closed', 'bond-on', 'bond-off'];
+      return ['dev-lamp', 'dev-relay-diode', 'dev-plc', 'reversed', 'normal'];
+    },
+    validate: (w) => (['polarity', 'breaker', 'distribute'].includes(w.mode || 'polarity') ? [] : ['dcwirebench mode "' + w.mode + '" unknown']) },
   checklist: { doc: 'Tick-off list. Config: items[].', events: () => ['all'], validate: (w) => (Array.isArray(w.items) && w.items.length >= 2 ? [] : ['checklist needs items[] (2+)']) },
 };
 

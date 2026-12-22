@@ -21,6 +21,11 @@ export const SYMBOLS = {
   CONTACT_NO: { shape: 'no-contact', name: 'NO contact', short: 'Normally open contact', designation: 'K or S', kind: 'control', core: true, term: 'no-contact',
     meaning: 'A pair of contact points that are OPEN when nothing is happening. When the device is pressed or energized they close and let current through.',
     look: 'Two short parallel bars with a gap between them, and nothing slanting across.' },
+  PSU: {
+    id: 'PSU', shape: 'psu', name: '24 V DC power supply', short: 'AC to DC power supply', designation: 'G', kind: 'power', term: 'power-supply',
+    meaning: 'Converts incoming AC line power into steady 24 V DC for the control circuit (+24 V and 0 V).',
+    look: 'A box split by a diagonal line with AC (~) on one side and DC (=) on the other.',
+  },
   CONTACT_C: {
     id: 'CONTACT_C', shape: 'form-c', name: 'Form C (SPDT) contact', designation: 'K', term: 'form-c',
     meaning: 'One common (COM) terminal that connects to NC at rest and switches to NO when the coil is energized.',
