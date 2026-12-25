@@ -8,5 +8,6 @@ import lesson05 from './lesson-05.js';
 import lesson06 from './lesson-06.js';
 import lesson07 from './lesson-07.js';
 import lesson08 from './lesson-08.js';
+import lesson09 from './lesson-09.js';
 
-export const LESSONS = [lesson01, lesson02, lesson03, lesson04, lesson05, lesson06, lesson07, lesson08];
+export const LESSONS = [lesson01, lesson02, lesson03, lesson04, lesson05, lesson06, lesson07, lesson08, lesson09];

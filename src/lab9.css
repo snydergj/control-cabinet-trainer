@@ -1,0 +1,41 @@
+/* Lesson 9: PLC inputs widgets (uses shared dark-theme tokens from styles.css) */
+.plc9 { display: grid; gap: 10px; }
+.plc9-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.plc9-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.plc9-card { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; text-align: left; color: var(--text); font-size: 13px; }
+.plc9-card.sel { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan); }
+.plc9-card.ok { border-color: var(--green); }
+.plc9-card.warn { border-color: var(--amber); }
+.plc9-card.err { border-color: var(--red); }
+.plc9-rack { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 600px) { .plc9-rack { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.plc9-mod { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 8px; cursor: pointer; color: var(--text); display: flex; flex-direction: column; gap: 4px; align-items: flex-start; font-size: 12px; }
+.plc9-mod:hover { border-color: var(--cyan); }
+.plc9-mod.sel { border-color: var(--cyan); background: rgba(56, 189, 248, 0.1); }
+.plc9-slot { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.plc9-tag { font-family: var(--mono); font-weight: 700; color: var(--amber); font-size: 13px; }
+.plc9-led { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #263248; border: 1px solid var(--line); margin-right: 6px; vertical-align: middle; }
+.plc9-led.on { background: var(--green); box-shadow: 0 0 8px var(--green); border-color: var(--green); }
+.plc9-led.err { background: var(--red); box-shadow: 0 0 8px var(--red); border-color: var(--red); }
+.plc9-led.amb { background: var(--amber); box-shadow: 0 0 8px var(--amber); border-color: var(--amber); }
+.plc9-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 600px) { .plc9-steps { grid-template-columns: 1fr; } }
+.plc9-step { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 12px; }
+.plc9-step.active { border-color: var(--green); background: rgba(37, 224, 124, 0.08); }
+.plc9-msg { padding: 9px 12px; border-radius: 8px; font-size: 13px; background: var(--panel2); border: 1px solid var(--line); color: var(--text); }
+.plc9-msg.ok { border-color: var(--green); }
+.plc9-msg.warn { border-color: var(--amber); }
+.plc9-msg.err { border-color: var(--red); }
+.plc9-mono { font-family: var(--mono); font-size: 12px; }
+.plc9-wire-24 { color: var(--amber); font-weight: 600; }
+.plc9-wire-0v { color: var(--cyan); font-weight: 600; }
+.plc9-wire-sig { color: var(--green); font-weight: 600; }
+.plc9-svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; }
+.plc9-btn { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 7px; padding: 7px 11px; font-size: 13px; cursor: pointer; }
+.plc9-btn:hover { border-color: var(--cyan); }
+.plc9-btn.on { border-color: var(--green); background: rgba(37, 224, 124, 0.14); color: var(--text); }
+.plc9-btn.sel { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); }
+.plc9-btn.danger { border-color: var(--red); background: rgba(255, 77, 94, 0.14); }
+.plc9-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.plc9-table th, .plc9-table td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+.plc9-table tr.sel { background: rgba(56, 189, 248, 0.12); }

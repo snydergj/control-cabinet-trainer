@@ -64,6 +64,7 @@ const SHAPES = {
   resistor: () => (<><path d="M0 -26 V-14 M0 14 V26" /><rect x="-7" y="-14" width="14" height="28" fill={BG} /></>),
   battery: () => (<><path d="M0 -26 V-4 M0 4 V26 M-13 -4 H13 M-7 4 H7" /><text x="-20" y="-8" fontSize="10" className="symtxt">+</text></>),
   terminal: () => (<><path d="M0 -26 V-7 M0 7 V26" /><circle cx="0" cy="0" r="7" fill={BG} /></>),
+  sensor: () => (<><path d="M0 -24 V-14 M0 14 V24" /><path d="M0 -14 L14 0 L0 14 L-14 0 Z" fill={BG} /><circle cx="0" cy="0" r="3.5" className="pbk" /></>),
   psu: () => (<><path d="M0 -28 V-18 M0 18 V28" /><rect x="-18" y="-18" width="36" height="36" rx="3" fill={BG} /><path d="M-18 18 L18 -18" /><text x="-10" y="-3" fontSize="11" className="symtxt">~</text><text x="4" y="12" fontSize="11" className="symtxt">=</text></>),
   estop: () => (<>{contactBase(true)}<path d="M0 0 H10" /><path d="M10 -11 Q27 0 10 11 Z" className="estopk" /></>),
 };

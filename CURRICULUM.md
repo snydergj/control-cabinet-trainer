@@ -177,7 +177,7 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Date:** 2026-12-25
 **Build:** mini-Build `assign`: land a sensor on a PLC input, sinking or sourcing.
 **Calculator:** none
-**Status:** Todo
+**Status:** Done
 **Learning goals:**
 - What a PLC is and how it scans (read inputs, run program, write outputs).
 - Discrete input modules, input common, and how to wire a pushbutton or switch.

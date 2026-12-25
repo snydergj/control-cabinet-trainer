@@ -167,6 +167,75 @@ const DRIVERS = {
       if (await rd.count()) { await rd.click(); await wait(60); }
     }
   },
+  plcbench: async (page, root, w) => {
+    const mode = w.mode || 'compare';
+    if (mode === 'compare') {
+      await root.locator('[data-act="arch-plc"]').click(); await wait(40);
+      await root.locator('[data-act="change-rule"]').click(); await wait(40);
+      return;
+    }
+    if (mode === 'rack') {
+      for (const m of ['psu', 'cpu', 'in', 'out']) { await root.locator('[data-act="mod-' + m + '"]').click(); await wait(40); }
+      return;
+    }
+    if (mode === 'discrete') {
+      await root.locator('[data-act="dev-stop"]').click(); await wait(40);
+      await root.locator('[data-act="dev-prox"]').click(); await wait(40);
+      await root.locator('[data-act="actuate"]').click(); await wait(40);
+      return;
+    }
+    if (mode === 'safety') {
+      await root.locator('[data-act="freeze"]').click(); await wait(40);
+      await root.locator('[data-act="estop"]').click(); await wait(40);
+      await root.locator('[data-act="mode-plc-only"]').click(); await wait(40);
+    }
+  },
+  scanbench: async (page, root) => {
+    await root.locator('[data-act="btn"]').click(); await wait(40);
+    for (let i = 0; i < 3; i++) { await root.locator('[data-act="step"]').click(); await wait(40); }
+  },
+  inputwirebench: async (page, root, w) => {
+    const mode = w.mode || 'inside';
+    if (mode === 'cutwire') {
+      await root.locator('[data-act="no-cut"]').click(); await wait(40);
+      await root.locator('[data-act="nc-cut"]').click(); await wait(40);
+      return;
+    }
+    if (mode === 'pb') {
+      await root.locator('[data-act="sw"]').click(); await wait(40);
+      await root.locator('[data-act="com"]').click(); await wait(40);
+      await root.locator('[data-act="com"]').click(); await wait(40);
+      return;
+    }
+    await root.locator('[data-act="sw"]').click(); await wait(40);
+    await root.locator('[data-act="sw"]').click(); await wait(40);
+  },
+  sinksourcebench: async (page, root, w) => {
+    const mode = w.mode || 'match';
+    if (mode === 'sensor3') {
+      await root.locator('[data-act="target"]').click(); await wait(40);
+      await root.locator('[data-act="blue"]').click(); await wait(40);
+      await root.locator('[data-act="swap"]').click(); await wait(40);
+      return;
+    }
+    await root.locator('[data-act="sens-pnp"]').click(); await wait(40);
+    await root.locator('[data-act="com-24v"]').click(); await wait(40);
+    await root.locator('[data-act="sens-npn"]').click(); await wait(40);
+    await root.locator('[data-act="target"]').click(); await wait(40);
+  },
+  inputdiagbench: async (page, root, w) => {
+    const mode = w.mode || 'address';
+    if (mode === 'troubleshoot') {
+      await root.locator('[data-act="case-broken-wire"]').click(); await wait(40);
+      await root.locator('[data-act="guess-field"]').click(); await wait(40);
+      await root.locator('[data-act="case-missing-com"]').click(); await wait(40);
+      await root.locator('[data-act="guess-field"]').click(); await wait(40);
+      await root.locator('[data-act="case-plc-stop"]').click(); await wait(40);
+      await root.locator('[data-act="guess-plc"]').click(); await wait(40);
+      return;
+    }
+    for (const p of [0, 1, 2, 3]) { await root.locator('[data-act="pt-' + p + '"]').click(); await wait(40); }
+  },
   checklist: async (page, root, w) => { for (let i = 0; i < w.items.length; i++) await root.locator(`[data-act="item-${i}"]`).check(); },
   rungs: async (page, root, w) => exerciseRungs(page, root, w && w.rungs && w.rungs.length > 1 ? 3 : 2),
   stopcmp: async (page, root) => exerciseRungs(page, root),

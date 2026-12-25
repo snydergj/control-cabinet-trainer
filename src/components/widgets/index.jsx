@@ -8,6 +8,7 @@ import { FaultLoopLab, BondMap, X2Lab } from './BondLab.jsx';
 import { OpBench, BlockStack, PilotBench } from './StationLab.jsx';
 import { RelayBench, SocketMap, SuppressorLab } from './RelayLab.jsx';
 import { PsuBench, PsuSizer, DcWireBench } from './PsuLab.jsx';
+import { PlcBench, ScanBench, InputWireBench, SinkSourceBench, InputDiagBench } from './PlcInputLab.jsx';
 import { Flow, AcDc, Phases, Probes, Faults, SymbolPicker, SymbolGuide, Explorer, GroundLab, XfmrLab, ShortFuse, Checklist, StopCompare, RungLabWidget } from './Concepts.jsx';
 
 // widget type -> component. The list of valid types lives in src/content/widgetTypes.js (kept in sync by a test).
@@ -22,6 +23,7 @@ export const WIDGETS = {
   opbench: OpBench, blockstack: BlockStack, pilotbench: PilotBench,
   relaybench: RelayBench, socketmap: SocketMap, suppressor: SuppressorLab,
   psubench: PsuBench, psusizer: PsuSizer, dcwirebench: DcWireBench,
+  plcbench: PlcBench, scanbench: ScanBench, inputwirebench: InputWireBench, sinksourcebench: SinkSourceBench, inputdiagbench: InputDiagBench,
 };
 
 export default function Widget({ w }) {

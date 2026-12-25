@@ -177,6 +177,36 @@ export const WIDGET_TYPES = {
       return ['dev-lamp', 'dev-relay-diode', 'dev-plc', 'reversed', 'normal'];
     },
     validate: (w) => (['polarity', 'breaker', 'distribute'].includes(w.mode || 'polarity') ? [] : ['dcwirebench mode "' + w.mode + '" unknown']) },
+  plcbench: { doc: 'PLC overview bench (relay vs PLC compare, rack modules, discrete signals, or safety boundary). Config: mode (compare|rack|discrete|safety).',
+    events: (w) => {
+      if (w.mode === 'rack') return ['mod-psu', 'mod-cpu', 'mod-in', 'mod-out'];
+      if (w.mode === 'discrete') return ['dev-start', 'dev-stop', 'dev-prox', 'dev-limit', 'actuate-on', 'actuate-off'];
+      if (w.mode === 'safety') return ['mode-hardwired', 'mode-plc-only', 'estop-press', 'estop-reset', 'cpu-freeze', 'cpu-run'];
+      return ['arch-relay', 'arch-plc', 'change-rule'];
+    },
+    validate: (w) => (['compare', 'rack', 'discrete', 'safety'].includes(w.mode || 'compare') ? [] : ['plcbench mode "' + w.mode + '" unknown']) },
+  scanbench: { doc: 'Interactive PLC scan cycle stepper (Read inputs, Run program, Write outputs).',
+    events: () => ['btn-on', 'btn-off', 'step-read', 'step-solve', 'step-write'],
+    validate: () => [] },
+  inputwirebench: { doc: 'Discrete input wiring & optocoupler bench (inside card, pushbutton + COM return, or NO vs NC cut-wire). Config: mode (inside|pb|cutwire).',
+    events: (w) => {
+      if (w.mode === 'cutwire') return ['no-press', 'no-cut', 'no-fix', 'nc-press', 'nc-cut', 'nc-fix'];
+      if (w.mode === 'pb') return ['sw-on', 'sw-off', 'com-on', 'com-off'];
+      return ['sw-on', 'sw-off'];
+    },
+    validate: (w) => (['inside', 'pb', 'cutwire'].includes(w.mode || 'inside') ? [] : ['inputwirebench mode "' + w.mode + '" unknown']) },
+  sinksourcebench: { doc: 'Sinking vs sourcing pairing bench and 3-wire 24 V DC sensor bench. Config: mode (match|sensor3).',
+    events: (w) => {
+      if (w.mode === 'sensor3') return ['target-on', 'target-off', 'blue-open', 'blue-fix', 'swap-on', 'swap-fix'];
+      return ['sens-pnp', 'sens-npn', 'com-0v', 'com-24v', 'target-on', 'target-off'];
+    },
+    validate: (w) => (['match', 'sensor3'].includes(w.mode || 'match') ? [] : ['sinksourcebench mode "' + w.mode + '" unknown']) },
+  inputdiagbench: { doc: 'PLC input addressing table and status-LED troubleshooting bench. Config: mode (address|troubleshoot).',
+    events: (w) => {
+      if (w.mode === 'troubleshoot') return ['case-broken-wire', 'case-missing-com', 'case-plc-stop', 'solve-broken-wire', 'solve-missing-com', 'solve-plc-stop', 'miss'];
+      return ['pt-0', 'pt-1', 'pt-2', 'pt-3'];
+    },
+    validate: (w) => (['address', 'troubleshoot'].includes(w.mode || 'address') ? [] : ['inputdiagbench mode "' + w.mode + '" unknown']) },
   checklist: { doc: 'Tick-off list. Config: items[].', events: () => ['all'], validate: (w) => (Array.isArray(w.items) && w.items.length >= 2 ? [] : ['checklist needs items[] (2+)']) },
 };
 

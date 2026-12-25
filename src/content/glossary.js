@@ -188,6 +188,18 @@ const BASE = [
   E('dc-breaker', 'DC breaker', null, 'A circuit breaker specifically rated to interrupt direct current, using arc chutes or magnets to snuff a steady DC arc.', 'Protects individual +24 V DC branches so a fault on one circuit does not shut down the whole panel.', ['overcurrent', 'short-circuit', 'dc', 'power-supply']),
   E('derating', 'derating', null, 'Reducing a power supply’s usable amp rating when the cabinet air gets hotter than its rated ambient temperature.', 'Prevents overheating and nuisance shutdowns in warm panels or high-altitude installations.', ['power-supply', 'load-calculation', 'enclosure']),
   E('load-calculation', 'load calculation', null, 'Adding up the current drawn by every 24 V DC device in a panel, then adding spare margin (often 20–30%) to pick the right power supply.', 'Ensures the power supply has headroom for heat, startup surges and future devices.', ['power-supply', 'current', 'derating']),
+  // ---- lesson 9: PLC inputs ----
+  E('cpu', 'CPU', null, 'The central processing unit — the brain of the PLC that reads the input table, runs your ladder program, and updates outputs.', 'Executes the control logic in software instead of hardwired relays.', ['plc', 'scan-cycle', 'io']),
+  E('discrete-signal', 'discrete signal', null, 'A simple two-state signal that is either completely ON (for example +24 V DC = 1) or completely OFF (0 V = 0), with nothing in between.', 'Used for pushbuttons, limit switches and proximity sensors wired to digital PLC inputs.', ['input-module', 'dc', 'plc']),
+  E('input-module', 'input module', null, 'A plug-in PLC card with screw terminals that safely converts field signals (like 24 V DC from a button or sensor) into logic 1s and 0s for the CPU.', 'Isolates the delicate 5 V PLC electronics from 24 V field wiring and shows each point on a status LED.', ['plc', 'io', 'input-common', 'optocoupler']),
+  E('address', 'address', null, 'The exact slot and point number that tells the PLC program which physical screw terminal an input or output wire is landed on.', 'Links a real field wire (such as Input card slot 1, point 0) to a program tag like START_PB.', ['input-module', 'io', 'plc']),
+  E('scan-cycle', 'scan cycle', null, 'The repeating three-step loop a PLC runs many times per second: read all inputs, solve the program, and write all outputs.', 'Explains how a PLC responds to buttons and sensors — and why very short pulses between scans can be missed.', ['plc', 'cpu', 'io']),
+  E('sinking', 'sinking', null, 'A DC wiring side that pulls current down to the 0 V common rail. An NPN sensor is a sinking output, and a PLC input with COM on 0 V is a sinking input.', 'Must be paired with a sourcing device on the opposite side so current can flow through the loop.', ['sourcing', 'input-common', 'zero-volt-common']),
+  E('sourcing', 'sourcing', null, 'A DC wiring side that pushes current out from the +24 V rail. A PNP sensor is a sourcing output, and a PLC input with COM on +24 V is a sourcing input.', 'Must be paired with a sinking device on the opposite side so current can flow through the loop.', ['sinking', 'input-common', 'polarity']),
+  E('sensor', 'sensor', null, 'An input device that detects something automatically — a part, a level, a position — without a person pressing it.', 'Feeds automatic machine status (like part present or guard closed) into a PLC input module.', ['field-device', 'input-module', 'sourcing']),
+  E('input-common', 'input common', null, 'The shared return terminal on a PLC input module that completes the circuit for a group of input points.', 'Must be wired to 0 V for sinking inputs (PNP sensors) or +24 V for sourcing inputs (NPN sensors), or no input LEDs will light.', ['input-module', 'sinking', 'sourcing', 'zero-volt-common']),
+  E('status-led', 'status LED', null, 'A small light-emitting diode next to each PLC input or output terminal that glows when that point is ON.', 'Lets you split a problem in half in seconds: LED off points to field wiring; LED on points to the PLC program or outputs.', ['input-module', 'address', 'dc']),
+  E('optocoupler', 'optocoupler', null, 'A tiny internal component inside a PLC input card that passes a signal using a beam of light across an insulating gap with no wire connection.', 'Protects the 5 V PLC CPU from voltage spikes and wiring mistakes out on the machine floor.', ['input-module', 'cpu', 'status-led']),
 ];
 
 // Merge in the wording shared with the Ladder Logic course. Entries whose id exists there get:
@@ -203,7 +215,7 @@ export const SYMBOL_FOR = {
   'no-contact': 'CONTACT_NO', 'nc-contact': 'CONTACT_NC', coil: 'COIL', 'pb-no': 'PB_NO', 'pb-nc': 'PB_NC', fuse: 'FUSE', ol: 'OVERLOAD', motor: 'MOTOR',
   disconnect: 'DISCONNECT', contactor: 'CONTACTOR_POLES', 'control-transformer': 'TRANSFORMER', ground: 'GROUND', 'e-stop': 'ESTOP', lamp: 'LAMP',
   no: 'PB_NO', nc: 'PB_NC', resistor: 'RESISTOR', battery: 'DC_SOURCE', pb: 'PB_NO', contact: 'CONTACT_NO', 'auxiliary-contact': 'CONTACT_NO', pole: 'CONTACT_NO',
-  'terminal-block': 'TERMINAL', 'selector-switch': 'SELECTOR', 'ground-terminal-block': 'GROUND', 'form-c': 'CONTACT_C', 'power-supply': 'PSU',
+  'terminal-block': 'TERMINAL', 'selector-switch': 'SELECTOR', 'ground-terminal-block': 'GROUND', 'form-c': 'CONTACT_C', 'power-supply': 'PSU', sensor: 'SENSOR',
 };
 export const GLOSSARY = BASE.map((g) => {
   const s = LADDER_SHARED[g.id];
