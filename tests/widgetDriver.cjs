@@ -241,6 +241,40 @@ const DRIVERS = {
   stopcmp: async (page, root) => exerciseRungs(page, root),
   powerpath,
   starter: powerpath,
+  outbench: async (page, root, w) => {
+    const mode = w.mode || 'scan';
+    const c = async (a) => { await root.locator('[data-act="' + a + '"]').click(); await wait(40); };
+    if (mode === 'inside') { for (const a of ['part-opto', 'part-switch', 'part-com', 'cmd']) await c(a); return; }
+    if (mode === 'types') { for (const a of ['type-relay', 'type-transistor', 'type-triac', 'load-dc', 'load-ac', 'cmd']) await c(a); return; }
+    await c('start');
+    for (let i = 0; i < 3; i++) await c('step');
+  },
+  outwirebench: async (page, root, w) => {
+    const mode = w.mode || 'sinksource';
+    const c = async (a) => { await root.locator('[data-act="' + a + '"]').click(); await wait(40); };
+    if (mode === 'common') { for (const a of ['o0', 'o1', 'o2', 'com']) await c(a); return; }
+    if (mode === 'lamp') { for (const a of ['cmd', 'fuse', 'lamp']) await c(a); return; }
+    for (const a of ['cmd', 'load-24v', 'kind-sinking']) await c(a);
+  },
+  outpowerbench: async (page, root, w) => {
+    const c = async (a) => { await root.locator('[data-act="' + a + '"]').click(); await wait(40); };
+    if (w.mode === 'fuse') { await c('short'); await c('fuse-none'); return; }
+    for (const a of ['load-incand', 'load-big', 'group-add']) await c(a);
+  },
+  outloadbench: async (page, root, w) => {
+    const mode = w.mode || 'spike';
+    const c = async (a) => { await root.locator('[data-act="' + a + '"]').click(); await wait(40); };
+    if (mode === 'suppress') { for (const a of ['supp-diode', 'supp-diode-reversed', 'supply-ac', 'off']) await c(a); return; }
+    if (mode === 'interpose') { for (const a of ['direct', 'relay', 'cmd']) await c(a); return; }
+    await c('load-inductive'); await c('off');
+  },
+  outdiagbench: async (page, root, w) => {
+    const c = async (a) => { await root.locator('[data-act="' + a + '"]').click(); await wait(40); };
+    if (w.mode === 'safety') { for (const a of ['stuck', 'estop', 'mode-plc']) await c(a); return; }
+    await c('case-program'); await c('guess-plc');
+    await c('case-blown-fuse'); await c('guess-field');
+    await c('case-healthy'); await c('guess-ok');
+  },
 };
 
 async function drive(page, w) {

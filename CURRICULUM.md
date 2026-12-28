@@ -19,8 +19,8 @@ Lesson 1 shipped on 2026-12-03. The series was then paused, so lesson 2 was due 
 | 6 | 2026-12-16 | Wed | Pushbuttons, selector switches and pilot lights | Mini-Build | Done ✅ |
 | 7 | 2026-12-19 | Sat | Relays and relay logic | Mini-Build | Done ✅ |
 | 8 | 2026-12-22 | Tue | 24 V DC power supplies | Mini-Build | Done ✅ |
-| 9 | 2026-12-25 | Fri | PLC inputs | Mini-Build | Todo |
-| 10 | 2026-12-28 | Mon | PLC outputs | Mini-Build | Todo |
+| 9 | 2026-12-25 | Fri | PLC inputs | Mini-Build | Done |
+| 10 | 2026-12-28 | Mon | PLC outputs | Mini-Build | Done |
 | 11 | 2026-12-31 | Thu | Sensors: proximity, photoelectric, PNP and NPN | Mini-Build | Todo |
 | 12 | 2027-01-03 | Sun | Motor basics and nameplates | Mini-Build | Todo |
 | 13 | 2027-01-06 | Wed | Contactors vs relays | Mini-Build | Todo |
@@ -191,8 +191,8 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 ## Lesson 10: PLC outputs
 **Date:** 2026-12-28
 **Build:** mini-Build `assign`: land a lamp and a coil on PLC outputs.
-**Calculator:** none
-**Status:** Todo
+**Calculator:** ohms (output current and load sizing)
+**Status:** Done
 **Learning goals:**
 - Relay, transistor and triac outputs: when to use each.
 - Output current limits; interposing relays for bigger loads.

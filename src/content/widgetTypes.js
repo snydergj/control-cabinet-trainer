@@ -208,6 +208,41 @@ export const WIDGET_TYPES = {
     },
     validate: (w) => (['address', 'troubleshoot'].includes(w.mode || 'address') ? [] : ['inputdiagbench mode "' + w.mode + '" unknown']) },
   checklist: { doc: 'Tick-off list. Config: items[].', events: () => ['all'], validate: (w) => (Array.isArray(w.items) && w.items.length >= 2 ? [] : ['checklist needs items[] (2+)']) },
+
+  // ---- lesson 10: PLC outputs ----
+  outbench: { doc: 'PLC output overview bench (scan write step, inside the output module, or relay/transistor/triac types). Config: mode (scan|inside|types).',
+    events: (w) => {
+      if (w.mode === 'inside') return ['part-opto', 'part-switch', 'part-led', 'part-term', 'part-com', 'cmd-on', 'cmd-off'];
+      if (w.mode === 'types') return ['type-relay', 'type-transistor', 'type-triac', 'load-dc', 'load-ac', 'cmd-on', 'cmd-off'];
+      return ['start-on', 'start-off', 'step-read', 'step-solve', 'step-write'];
+    },
+    validate: (w) => (['scan', 'inside', 'types'].includes(w.mode || 'scan') ? [] : ['outbench mode "' + w.mode + '" unknown']) },
+  outwirebench: { doc: 'PLC output wiring bench (sourcing vs sinking transistor outputs, output common group, or pilot light circuit). Config: mode (sinksource|common|lamp).',
+    events: (w) => {
+      if (w.mode === 'common') return ['com-on', 'com-off', 'o0-on', 'o0-off', 'o1-on', 'o1-off', 'o2-on', 'o2-off'];
+      if (w.mode === 'lamp') return ['cmd-on', 'cmd-off', 'fuse-bad', 'fuse-good', 'wire-bad', 'wire-good', 'lamp-bad', 'lamp-good'];
+      return ['kind-sourcing', 'kind-sinking', 'cmd-on', 'cmd-off', 'load-0v', 'load-24v'];
+    },
+    validate: (w) => (['sinksource', 'common', 'lamp'].includes(w.mode || 'sinksource') ? [] : ['outwirebench mode "' + w.mode + '" unknown']) },
+  outpowerbench: { doc: 'PLC output rating and load sizing bench, or output fuse bench. Config: mode (rating|fuse), perPoint, perGroup (example amps).',
+    events: (w) => {
+      if (w.mode === 'fuse') return ['fuse-ok', 'fuse-none', 'short', 'clear-short', 'replace'];
+      return ['load-lamp', 'load-relay', 'load-valve', 'load-incand', 'load-big', 'group-add', 'group-reset'];
+    },
+    validate: (w) => (['rating', 'fuse'].includes(w.mode || 'rating') ? [] : ['outpowerbench mode "' + w.mode + '" unknown']) },
+  outloadbench: { doc: 'Inductive load turn-off spike bench, surge suppression bench, or interposing relay bench. Config: mode (spike|suppress|interpose).',
+    events: (w) => {
+      if (w.mode === 'suppress') return ['supply-dc', 'supply-ac', 'supp-none', 'supp-diode', 'supp-diode-reversed', 'supp-varistor', 'supp-rc', 'turn-on', 'turn-off'];
+      if (w.mode === 'interpose') return ['direct', 'relay-added', 'cmd-on', 'cmd-off'];
+      return ['load-lamp', 'load-inductive', 'turn-on', 'turn-off', 'spike-seen'];
+    },
+    validate: (w) => (['spike', 'suppress', 'interpose'].includes(w.mode || 'spike') ? [] : ['outloadbench mode "' + w.mode + '" unknown']) },
+  outdiagbench: { doc: 'Output status LED troubleshooting bench, or output safety boundary bench. Config: mode (leds|safety).',
+    events: (w) => {
+      if (w.mode === 'safety') return ['mode-safety', 'mode-plc', 'estop-press', 'estop-reset', 'stuck-on', 'stuck-off'];
+      return ['case-program', 'case-blown-fuse', 'case-healthy', 'solve-program', 'solve-blown-fuse', 'solve-healthy', 'miss'];
+    },
+    validate: (w) => (['leds', 'safety'].includes(w.mode || 'leds') ? [] : ['outdiagbench mode "' + w.mode + '" unknown']) },
 };
 
 // Returns a list of problems (empty = fine) for one widget config.

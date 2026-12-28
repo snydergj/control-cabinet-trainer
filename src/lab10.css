@@ -1,0 +1,29 @@
+.plc10 { display: flex; flex-direction: column; gap: 10px; }
+.plc10-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.plc10-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.plc10-card { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 13px; }
+.plc10-card.sel { border-color: var(--cyan); }
+.plc10-led { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--wire-off); border: 1px solid var(--line); margin-right: 6px; vertical-align: -1px; }
+.plc10-led.on { background: var(--green); box-shadow: 0 0 8px var(--green); border-color: var(--green); }
+.plc10-led.err { background: var(--red); box-shadow: 0 0 8px var(--red); border-color: var(--red); }
+.plc10-led.amb { background: var(--amber); box-shadow: 0 0 8px var(--amber); border-color: var(--amber); }
+.plc10-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 600px) { .plc10-steps { grid-template-columns: 1fr; } }
+.plc10-step { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 12px; }
+.plc10-step.active { border-color: var(--green); background: rgba(37, 224, 124, 0.08); }
+.plc10-msg { padding: 9px 12px; border-radius: 8px; font-size: 13px; background: var(--panel2); border: 1px solid var(--line); color: var(--text); }
+.plc10-msg.ok { border-color: var(--green); }
+.plc10-msg.warn { border-color: var(--amber); }
+.plc10-msg.err { border-color: var(--red); }
+.plc10-mono { font-family: var(--mono); font-size: 12px; }
+.plc10-svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; }
+.plc10-btn { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 7px; padding: 7px 11px; font-size: 13px; cursor: pointer; }
+.plc10-btn:hover { border-color: var(--cyan); }
+.plc10-btn.on { border-color: var(--green); background: rgba(37, 224, 124, 0.14); color: var(--text); }
+.plc10-btn.sel { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); }
+.plc10-btn.danger { border-color: var(--red); background: rgba(255, 77, 94, 0.14); }
+.plc10-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.plc10-table th, .plc10-table td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+.plc10-table th { color: var(--muted); font-weight: 500; }
+.plc10-meter { height: 12px; border-radius: 6px; background: var(--panel2); border: 1px solid var(--line); overflow: hidden; }
+.plc10-meter-fill { height: 100%; transition: width 0.25s; }
