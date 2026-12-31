@@ -11,6 +11,7 @@ import { METER_EVENTS, DIAL_IDS } from '../engine/meter.js';
 import { stripMatches, jumpersFor, chainNumbers } from '../engine/terminals.js';
 import { faultLoop, BOND_PARTS, BOND_IDS } from '../engine/grounding.js';
 import { OPERATORS, OPERATOR_IDS, isMomentary, LAMP_SOURCES, LAMP_COLORS, blocksFor } from '../engine/operators.js';
+import { TARGETS as SENSOR_TARGETS, SENSOR_FAULTS } from '../engine/sensors.js';
 import { CONTACT_FORMS, SOCKET_PAIRS, SUPPRESSOR_PARTS } from '../engine/relays.js';
 
 export const POWER_PARTS = ['supply', 'disconnect', 'fuses', 'contactor', 'overload', 'motor'];
@@ -243,6 +244,34 @@ export const WIDGET_TYPES = {
       return ['case-program', 'case-blown-fuse', 'case-healthy', 'solve-program', 'solve-blown-fuse', 'solve-healthy', 'miss'];
     },
     validate: (w) => (['leds', 'safety'].includes(w.mode || 'leds') ? [] : ['outdiagbench mode "' + w.mode + '" unknown']) },
+  // ---- lesson 11: sensors ----
+  sensordetect: { doc: 'Sensor detection bench. Config: mode (intro|inductive|range|throughbeam|retro|diffuse), desig, secondDesig, targets[], startTarget.',
+    events: (w) => ['present', 'absent', 'detected', 'missed', 'nonmetal', 'moved', 'dirty', 'misaligned', 'false-detection', ...(w.targets || Object.keys(SENSOR_TARGETS)).map((t) => 'target-' + t)],
+    validate: (w) => {
+      const e = [];
+      if (!['intro', 'inductive', 'range', 'throughbeam', 'retro', 'diffuse'].includes(w.mode || 'inductive')) e.push('sensordetect mode "' + w.mode + '" unknown');
+      for (const t of [...(w.targets || []), ...(w.startTarget ? [w.startTarget] : [])]) if (!SENSOR_TARGETS[t]) e.push('sensordetect target "' + t + '" unknown');
+      return e;
+    } },
+  sensorwire: { doc: 'Sensor power, cable, connector and PNP/NPN input wiring. Config: mode (supply|fuse|cable|connector|pnp|npn|input|compare), desig, supplyDesig, fuseDesig, terminal, plcDesig, kind, stage, wireStart.',
+    events: () => ['supply-on', 'supply-off', 'fuse-good', 'fuse-blown', 'cut-brown', 'cut-blue', 'cut-signal', 'connected', 'unplugged',
+      'com-0v', 'com-24v', 'com-open', 'kind-pnp', 'kind-npn', 'present', 'absent', 'on-pnp', 'on-npn', 'mismatch-pnp', 'mismatch-npn',
+      'wire-brown', 'wire-white', 'wire-blue', 'wire-black', 'compare-cut', 'compare-present', 'compare-absent', 'compare-repaired'],
+    validate: (w) => {
+      const e = [];
+      if (!['supply', 'fuse', 'cable', 'connector', 'pnp', 'npn', 'input', 'compare'].includes(w.mode || 'input')) e.push('sensorwire mode "' + w.mode + '" unknown');
+      if (w.kind && !['pnp', 'npn'].includes(w.kind)) e.push('sensorwire kind "' + w.kind + '" unknown');
+      if (w.stage && !['supply', 'fuse', 'full'].includes(w.stage)) e.push('sensorwire stage "' + w.stage + '" unknown');
+      return e;
+    } },
+  sensordiag: { doc: 'Sensor troubleshooting cases or safety boundary. Config: mode (diagnose|safety), cases[] from SENSOR_FAULTS, desig.',
+    events: (w) => (w.mode === 'safety' ? ['safety-unsafe', 'safety-stopped'] : ['miss', ...(w.cases || Object.keys(SENSOR_FAULTS)).map((c) => 'solved-' + c)]),
+    validate: (w) => {
+      const e = [];
+      if (!['diagnose', 'safety'].includes(w.mode || 'diagnose')) e.push('sensordiag mode "' + w.mode + '" unknown');
+      for (const c of w.cases || []) if (!SENSOR_FAULTS[c]) e.push('sensordiag case "' + c + '" unknown');
+      return e;
+    } },
 };
 
 // Returns a list of problems (empty = fine) for one widget config.

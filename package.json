@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test:engine": "node tests/engine.test.mjs",
     "test:content": "node tests/content.test.mjs",
-    "test": "npm run test:content && npm run test:style && npm run test:engine && npm run test:rungs && npm run test:tips && npm run test:meter && npm run test:wire && npm run test:terminals && npm run test:grounding && npm run test:operators && npm run test:relays && npm run test:psu && npm run test:plc-inputs && npm run test:plc-outputs",
+    "test": "npm run test:content && npm run test:style && npm run test:engine && npm run test:rungs && npm run test:tips && npm run test:meter && npm run test:wire && npm run test:terminals && npm run test:grounding && npm run test:operators && npm run test:relays && npm run test:psu && npm run test:plc-inputs && npm run test:plc-outputs && npm run test:sensors",
     "build:docs": "vite build && rm -rf docs && cp -r dist docs",
     "test:e2e": "node tests/verify.cjs",
     "test:e2e:lab2": "node tests/verify-lab2.cjs",
@@ -32,7 +32,9 @@
     "test:e2e:lab8": "node tests/verify-lab8.cjs",
     "test:e2e:lab9": "node tests/verify-lab9.cjs",
     "test:plc-outputs": "node tests/plcOutputs.test.mjs",
-    "test:e2e:lab10": "node tests/verify-lab10.cjs"
+    "test:e2e:lab10": "node tests/verify-lab10.cjs",
+    "test:sensors": "node tests/sensors.test.mjs",
+    "test:e2e:lab11": "node tests/verify-lab11.cjs"
   },
   "dependencies": {
     "@xyflow/react": "^12.8.0",

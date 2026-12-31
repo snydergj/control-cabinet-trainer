@@ -275,6 +275,36 @@ const DRIVERS = {
     await c('case-blown-fuse'); await c('guess-field');
     await c('case-healthy'); await c('guess-ok');
   },
+  sensordetect: async (page, root, w) => {
+    const c = async (a) => { await root.locator('[data-act="' + a + '"]').click(); await wait(40); };
+    const sensors = async (a, want) => { const el = root.locator('[data-act="' + a + '"]'); if ((await el.getAttribute('aria-pressed')) !== String(want)) await c(a); };
+    await sensors('present', true);
+    if (w.mode === 'intro') { await c('present'); return; }
+    if (w.mode === 'inductive') { await c('target-steel'); await c('target-cardboard'); return; }
+    if (w.mode === 'range') { await c('target-steel'); await c('target-aluminum'); await c('far'); return; }
+    if (w.mode === 'throughbeam') { await c('align'); return; }
+    if (w.mode === 'retro') { await c('dirty'); return; }
+    if (w.mode === 'diffuse') { await c('target-black'); await c('far'); }
+  },
+  sensorwire: async (page, root, w) => {
+    const c = async (a) => { await root.locator('[data-act="' + a + '"]').click(); await wait(40); };
+    switch (w.mode) {
+      case 'supply': await c('supply'); await c('target'); await c('supply'); return;
+      case 'fuse': await c('fuse'); await c('fuse'); return;
+      case 'cable': for (const a of ['wire-brown', 'wire-blue', 'wire-black', 'cut-black']) await c(a); return;
+      case 'connector': for (const a of ['wire-brown', 'wire-blue', 'wire-black', 'connector', 'connector']) await c(a); return;
+      case 'pnp': await c('target'); await c('com-24v'); await c('com-0v'); return;
+      case 'npn': await c('target'); await c('com-0v'); await c('kind-pnp'); return;
+      case 'input': await c('target'); await c('com-open'); await c('com-24v'); await c('kind-npn'); return;
+      case 'compare': await c('target'); await c('cut'); return;
+    }
+  },
+  sensordiag: async (page, root, w) => {
+    const c = async (a) => { await root.locator('[data-act="' + a + '"]').click(); await wait(40); };
+    if (w.mode === 'safety') { await c('person'); await c('standard'); await c('fail'); return; }
+    const answers = { healthy: 'healthy', misaligned: 'align', signal: 'signal', common: 'common', fuse: 'power' };
+    for (const k of w.cases) { await c('case-' + k); await c('guess-' + answers[k]); }
+  },
 };
 
 async function drive(page, w) {

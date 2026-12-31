@@ -21,7 +21,7 @@ Lesson 1 shipped on 2026-12-03. The series was then paused, so lesson 2 was due 
 | 8 | 2026-12-22 | Tue | 24 V DC power supplies | Mini-Build | Done ✅ |
 | 9 | 2026-12-25 | Fri | PLC inputs | Mini-Build | Done |
 | 10 | 2026-12-28 | Mon | PLC outputs | Mini-Build | Done |
-| 11 | 2026-12-31 | Thu | Sensors: proximity, photoelectric, PNP and NPN | Mini-Build | Todo |
+| 11 | 2026-12-31 | Thu | Sensors: proximity, photoelectric, PNP and NPN | Mini-Build | Done ✅ |
 | 12 | 2027-01-03 | Sun | Motor basics and nameplates | Mini-Build | Todo |
 | 13 | 2027-01-06 | Wed | Contactors vs relays | Mini-Build | Todo |
 | 14 | 2027-01-09 | Sat | Overload relays in depth | Mini-Build | Todo |
@@ -207,15 +207,15 @@ Term list notation below: `term (ABBR)` becomes glossary id `term` in kebab-case
 **Date:** 2026-12-31
 **Build:** mini-Build `assign`: wire a PNP and an NPN sensor to the right inputs.
 **Calculator:** none
-**Status:** Todo
+**Status:** Done
 **Learning goals:**
 - Inductive proximity and photoelectric sensor types and what each detects.
 - Three-wire sensors: brown/blue/black; PNP (sourcing) vs NPN (sinking).
 - Match a sensor to a PLC input.
 **Components:** inductive proximity sensor, photoelectric sensor (through-beam, retroreflective, diffuse), M12 cable, PLC input.
-**New glossary terms:** sensor, inductive proximity sensor, photoelectric sensor, through-beam, retroreflective, diffuse, PNP, NPN, sensing range, M12 connector, target.
+**New glossary terms:** target, three-wire sensor, M12 connector, inductive proximity sensor, capacitive sensor, sensing range, photoelectric sensor, emitter, receiver, through-beam, retroreflective, retroreflector, diffuse, PNP, NPN.
 **Slide outline:** (1) why sensors; (2) proximity; (3) photoelectric types; (4) three wires; (5) PNP vs NPN; (6) matching to inputs; (7) recap.
-**Standards pointers:** none confirmed.
+**Standards pointers:** UL 508A Sections 28 and 37 (field wiring and field wiring terminals, as used in lesson 4). Verify: no sensor-specific UL 508A section is confirmed.
 **Quiz focus:** PNP vs NPN, pick a sensor for a task.
 
 ## Lesson 12: Motor basics and nameplates

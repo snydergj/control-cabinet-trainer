@@ -9,11 +9,13 @@ import { OpBench, BlockStack, PilotBench } from './StationLab.jsx';
 import { RelayBench, SocketMap, SuppressorLab } from './RelayLab.jsx';
 import { PsuBench, PsuSizer, DcWireBench } from './PsuLab.jsx';
 import { PlcBench, ScanBench, InputWireBench, SinkSourceBench, InputDiagBench } from './PlcInputLab.jsx';
+import { SensorDetect, SensorWire, SensorDiag } from './SensorLab.jsx';
 import { OutBench, OutWireBench, OutPowerBench, OutLoadBench, OutDiagBench } from './PlcOutputLab.jsx';
 import { Flow, AcDc, Phases, Probes, Faults, SymbolPicker, SymbolGuide, Explorer, GroundLab, XfmrLab, ShortFuse, Checklist, StopCompare, RungLabWidget } from './Concepts.jsx';
 
 // widget type -> component. The list of valid types lives in src/content/widgetTypes.js (kept in sync by a test).
 export const WIDGETS = {
+  sensordetect: SensorDetect, sensorwire: SensorWire, sensordiag: SensorDiag,
   flow: Flow, acdc: AcDc, phases: Phases, probes: Probes, faults: Faults, symbols: SymbolPicker, symbolguide: SymbolGuide, explorer: Explorer,
   powerpath: Starter, starter: Starter, ground: GroundLab, transformer: XfmrLab, shortfuse: ShortFuse, checklist: Checklist,
   stopcmp: StopCompare, rungs: RungLabWidget,
